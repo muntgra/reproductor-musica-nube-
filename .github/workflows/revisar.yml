@@ -1,0 +1,43 @@
+# REVISIÓN RÁPIDA (sólo para desarrollo)
+# Al subir cambios a una rama "revisar/…", sólo se revisa el código (sin
+# fabricar el APK ni el instalador): tarda un par de minutos y avisa si hay
+# errores antes de pasar los cambios a "main", que sí publica la versión.
+name: Revisar código
+
+on:
+  push:
+    branches: ['revisar/**']
+
+permissions:
+  contents: read
+
+jobs:
+  analizar:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write  # sube las capturas de las pruebas a la rama "capturas-pruebas"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+      - run: flutter pub get
+      - run: flutter analyze --no-fatal-infos --no-fatal-warnings
+      # Y las pruebas (las mismas que antes de publicar).
+      - run: sudo apt-get update -qq && sudo apt-get install -y -qq libgtk-3-dev libx11-dev libxi-dev pkg-config > /dev/null
+      - run: flutter test
+      # Capturas de las pantallas nuevas (para revisarlas a ojo): se suben
+      # como "capturas-pruebas" en la página de la ejecución.
+      - run: flutter test --update-goldens test/capturas_test.dart
+      - name: Guardar capturas de las pruebas
+        if: always()
+        env:
+          TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+        run: |
+          ls test/capturas/*.png >/dev/null 2>&1 || { echo "Sin capturas"; exit 0; }
+          d="$RUNNER_TEMP/capp"; mkdir -p "$d"; cp test/capturas/*.png "$d"; cd "$d"
+          git init -q; git checkout -q -b capturas-pruebas; git add .
+          git -c user.name=github-actions -c user.email=github-actions@users.noreply.github.com commit -qm "Capturas de las pruebas"
+          git push -f -q "https://x-access-token:$TOKEN@github.com/$REPO.git" capturas-pruebas

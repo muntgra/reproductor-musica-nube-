@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Fondo suave de los botones anterior / siguiente: un círculo gris muy
+     tenue (se ve bien en tema claro y oscuro) con efecto al tocar. -->
+<ripple xmlns:android="http://schemas.android.com/apk/res/android" android:color="#33808080">
+    <item>
+        <shape android:shape="oval">
+            <solid android:color="#1A808080" />
+        </shape>
+    </item>
+</ripple>

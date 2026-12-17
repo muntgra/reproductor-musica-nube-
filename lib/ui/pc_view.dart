@@ -1,0 +1,537 @@
+// =============================================================================
+//  AJUSTES → LA CONEXIÓN CON LA PC (ver services/pc_link.dart)
+// =============================================================================
+//  · En la PC: «Compartir mi música con el celular» y «Conectar un celular»
+//    (muestra el código), más la lista de celulares conectados.
+//  · En el celular: «Buscar mi PC» (o escribir su dirección), el código, y
+//    después «Escuchar la música de la PC», «Actualizar ahora» y «Olvidar esta PC».
+// =============================================================================
+
+import 'dart:async';
+
+import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+
+import '../core.dart';
+import '../i18n.dart';
+import '../services/pc_link.dart';
+import 'actions.dart';
+import 'theme.dart';
+import 'widgets.dart';
+
+/// Lo de adentro de la tarjeta de Ajustes (la tarjeta la pone settings_sheet.dart).
+class PanelPc extends StatelessWidget {
+  const PanelPc({super.key, required this.palette});
+  final Palette palette;
+
+  @override
+  Widget build(BuildContext context) => ListenableBuilder(
+        listenable: conexionPc,
+        builder: (context, _) => conexionPc.esPc ? _EnLaPc(palette: palette) : _EnElCelular(palette: palette),
+      );
+}
+
+// ── PC ─────────────────────────────────────────────────────────────────────
+
+class _EnLaPc extends StatelessWidget {
+  const _EnLaPc({required this.palette});
+  final Palette palette;
+
+  @override
+  Widget build(BuildContext context) {
+    final p = palette, c = conexionPc;
+    return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+      _Interruptor(
+        palette: p,
+        title: tr('Compartir mi música con el celular'),
+        subtitle: tr('El celular escucha la música de esta PC por el Wi-Fi de la casa, sin copiar canciones al teléfono. La PC tiene que quedar prendida y con la app abierta (puede estar en la bandeja, junto al reloj).'),
+        value: c.compartir,
+        onChanged: (v) async {
+          await c.cambiarCompartir(v);
+          if (v && context.mounted && c.error == null) {
+            toast(context, tr('Compartiendo. Si Windows pregunta, tocá «Permitir acceso».'), icon: Icons.wifi_tethering_rounded);
+          }
+        },
+      ),
+      if (c.error != null) ...[
+        const SizedBox(height: 6),
+        _Aviso(palette: p, texto: c.error!, malo: true),
+      ],
+      if (c.compartir) ...[
+        const SizedBox(height: 10),
+        Wrap(spacing: 8, runSpacing: 8, children: [
+          SoftButton(icon: Icons.phonelink_ring_rounded, label: tr('Conectar un celular'), onTap: () => _mostrarCodigo(context)),
+        ]),
+        const SizedBox(height: 12),
+        if (c.aparatos.isEmpty)
+          _Aviso(palette: p, texto: tr('Todavía no hay ningún celular conectado.'))
+        else
+          Container(
+            decoration: BoxDecoration(color: p.input, borderRadius: BorderRadius.circular(14), border: Border.all(color: p.line)),
+            child: Column(children: [
+              for (final (i, a) in c.aparatos.indexed) ...[
+                if (i > 0) Divider(height: 1, indent: 56, color: p.line),
+                _FilaAparato(palette: p, aparato: a),
+              ],
+            ]),
+          ),
+      ],
+    ]);
+  }
+
+  Future<void> _mostrarCodigo(BuildContext context) async {
+    final c = conexionPc;
+    c.nuevoCodigo();
+    final ips = await c.misDirecciones();
+    if (!context.mounted) return;
+    await showPanel<void>(context, maxWidth: 460, builder: (ctx) => _PanelCodigo(ips: ips));
+    // (cerrado el panel, el código deja de valer)
+    c.codigo = null;
+  }
+}
+
+class _PanelCodigo extends StatefulWidget {
+  const _PanelCodigo({required this.ips});
+  final List<String> ips;
+  @override
+  State<_PanelCodigo> createState() => _PanelCodigoState();
+}
+
+class _PanelCodigoState extends State<_PanelCodigo> {
+  Timer? _t;
+  int _antes = 0;
+  @override
+  void initState() {
+    super.initState();
+    _antes = conexionPc.aparatos.length;
+    _t = Timer.periodic(const Duration(seconds: 1), (_) {
+      if (!mounted) return;
+      // conectado: se cierra solo
+      if (conexionPc.codigo == null && conexionPc.aparatos.length > _antes) {
+        Navigator.pop(context);
+        toast(context, tr('Celular conectado'), icon: Icons.check_circle_outline_rounded);
+        return;
+      }
+      setState(() {});
+    });
+  }
+
+  @override
+  void dispose() {
+    _t?.cancel();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final p = pal(context), c = conexionPc;
+    final quedan = c.vence == null ? 0 : c.vence!.difference(DateTime.now()).inSeconds;
+    final vigente = c.codigo != null && quedan > 0;
+    return Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+      panelTitle(p, tr('CONECTAR UN CELULAR'), tr('Escribí este código en el celular')),
+      Text(
+        tr('En el celular: Ajustes → Música de la PC → «Buscar mi PC», elegí esta PC y escribí el código.'),
+        style: TextStyle(color: p.muted, fontWeight: FontWeight.w500, height: 1.4),
+      ),
+      const SizedBox(height: 16),
+      Container(
+        padding: const EdgeInsets.symmetric(vertical: 18),
+        decoration: BoxDecoration(color: p.accentSoft, borderRadius: BorderRadius.circular(16)),
+        child: Center(
+          child: Text(
+            vigente ? '${c.codigo!.substring(0, 3)} ${c.codigo!.substring(3)}' : '— — —',
+            style: TextStyle(fontSize: 40, fontWeight: FontWeight.w900, letterSpacing: 6, color: p.accentInk, fontFeatures: const [FontFeature.tabularFigures()]),
+          ),
+        ),
+      ),
+      const SizedBox(height: 10),
+      Text(
+        vigente ? trf('Vale {0}:{1} minutos y sirve una sola vez.', [quedan ~/ 60, (quedan % 60).toString().padLeft(2, '0')]) : tr('El código venció: pedí otro.'),
+        textAlign: TextAlign.center,
+        style: TextStyle(color: p.muted, fontWeight: FontWeight.w600, fontSize: 12.5),
+      ),
+      if (widget.ips.isNotEmpty) ...[
+        const SizedBox(height: 12),
+        Text(
+          trf('Si el celular no encuentra la PC, escribí esta dirección: {0}', [widget.ips.join('  ·  ')]),
+          textAlign: TextAlign.center,
+          style: TextStyle(color: p.faint, fontWeight: FontWeight.w600, fontSize: 12),
+        ),
+      ],
+      const SizedBox(height: 16),
+      Row(mainAxisAlignment: MainAxisAlignment.end, children: [
+        if (!vigente)
+          TextButton(
+            onPressed: () => setState(c.nuevoCodigo),
+            child: Text(tr('Otro código'), style: TextStyle(color: p.accentInk, fontWeight: FontWeight.w800)),
+          ),
+        TextButton(
+          onPressed: () => Navigator.pop(context),
+          child: Text(tr('Cerrar'), style: TextStyle(color: p.muted, fontWeight: FontWeight.w700)),
+        ),
+      ]),
+    ]);
+  }
+}
+
+class _FilaAparato extends StatelessWidget {
+  const _FilaAparato({required this.palette, required this.aparato});
+  final Palette palette;
+  final Aparato aparato;
+  @override
+  Widget build(BuildContext context) {
+    final p = palette;
+    final ult = aparato.ultimo == 0 ? null : DateTime.fromMillisecondsSinceEpoch(aparato.ultimo);
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(12, 8, 2, 8),
+      child: Row(children: [
+        Container(
+          width: 32,
+          height: 32,
+          decoration: BoxDecoration(color: p.accentSoft, borderRadius: BorderRadius.circular(9)),
+          child: Icon(Icons.smartphone_rounded, size: 18, color: p.accentInk),
+        ),
+        const SizedBox(width: 12),
+        Expanded(
+          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            Text(aparato.nombre, maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 13.5, color: p.text, fontWeight: FontWeight.w700)),
+            Text(ult == null ? tr('Conectado') : trf('Última vez: {0}', [_cuando(ult)]),
+                style: TextStyle(fontSize: 11.5, color: p.muted, fontWeight: FontWeight.w500)),
+          ]),
+        ),
+        IconButton(
+          icon: Icon(Icons.link_off_rounded, size: 18, color: p.faint),
+          tooltip: tr('Desconectar este celular (ya no podrá escuchar la música de esta PC)'),
+          onPressed: () async {
+            final ok = await confirm(context,
+                title: trf('¿Desconectar «{0}»?', [aparato.nombre]),
+                message: tr('Ese celular deja de escuchar la música de esta PC. Para volver, hay que conectarlo otra vez con un código.'),
+                action: tr('Desconectar'));
+            if (ok) conexionPc.desconectarAparato(aparato.id);
+          },
+        ),
+      ]),
+    );
+  }
+}
+
+// ── CELULAR ────────────────────────────────────────────────────────────────
+
+class _EnElCelular extends StatelessWidget {
+  const _EnElCelular({required this.palette});
+  final Palette palette;
+
+  @override
+  Widget build(BuildContext context) {
+    final p = palette, c = conexionPc;
+    if (!c.conectado) {
+      return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+        _Aviso(
+          palette: p,
+          texto: tr('Escuchá en el celular la música que tenés en la PC, sin copiar canciones al teléfono (no ocupa lugar). Tienen que estar en el mismo Wi-Fi, y en la PC tiene que estar abierta Música JB Nube con «Compartir mi música con el celular» encendido.'),
+        ),
+        const SizedBox(height: 10),
+        Wrap(spacing: 8, runSpacing: 8, children: [
+          SoftButton(icon: Icons.wifi_find_rounded, label: tr('Buscar mi PC'), onTap: () => buscarYConectar(context)),
+        ]),
+      ]);
+    }
+    final libros = library.tracks.length;
+    final ult = c.ultimaSincro == 0 ? null : DateTime.fromMillisecondsSinceEpoch(c.ultimaSincro);
+    final (icono, texto, malo) = switch (c.estado) {
+      _ when c.trayendo => (Icons.sync_rounded, c.tapasFaltan > 0 ? trf('Trayendo carátulas… faltan {0}', [c.tapasFaltan]) : tr('Trayendo la lista de canciones…'), false),
+      EstadoPc.buscando => (Icons.wifi_find_rounded, tr('Buscando la PC en el Wi-Fi…'), false),
+      EstadoPc.sinRespuesta => (Icons.wifi_off_rounded, c.error ?? tr('La PC no responde.'), true),
+      _ => (Icons.check_circle_outline_rounded, c.usarPc ? trf('Conectada · {0} canciones', [libros]) : tr('Conectada'), false),
+    };
+    return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+      Row(children: [
+        Container(
+          width: 36,
+          height: 36,
+          decoration: BoxDecoration(color: p.accentSoft, borderRadius: BorderRadius.circular(10)),
+          child: Icon(Icons.desktop_windows_rounded, size: 19, color: p.accentInk),
+        ),
+        const SizedBox(width: 12),
+        Expanded(
+          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            Text(c.pcNombre ?? 'PC', maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 14.5, color: p.text, fontWeight: FontWeight.w800)),
+            const SizedBox(height: 2),
+            Row(children: [
+              Icon(icono, size: 14, color: malo ? const Color(0xFFDC2626) : p.accentInk),
+              const SizedBox(width: 5),
+              Flexible(
+                child: Text(texto,
+                    style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: malo ? const Color(0xFFDC2626) : p.muted)),
+              ),
+            ]),
+          ]),
+        ),
+      ]),
+      const SizedBox(height: 8),
+      _Interruptor(
+        palette: p,
+        title: tr('Escuchar la música de la PC'),
+        subtitle: tr('Encendido: tu biblioteca es la de la PC. Apagado: vuelve la música de este celular, tal como estaba.'),
+        value: c.usarPc,
+        onChanged: (v) => c.cambiarUsar(v),
+      ),
+      if (ult != null && c.usarPc)
+        Padding(
+          padding: const EdgeInsets.only(top: 2, bottom: 4),
+          child: Text(trf('Lista actualizada: {0}. Se actualiza sola al abrir la app y cada 10 minutos.', [_cuando(ult)]),
+              style: TextStyle(fontSize: 11.5, color: p.faint, fontWeight: FontWeight.w500)),
+        ),
+      const SizedBox(height: 8),
+      Wrap(spacing: 8, runSpacing: 8, children: [
+        if (c.usarPc)
+          SoftButton(icon: Icons.sync_rounded, label: tr('Actualizar ahora'), onTap: () => c.sincronizar(forzar: true)),
+        SoftButton(
+          icon: Icons.link_off_rounded,
+          label: tr('Olvidar esta PC'),
+          onTap: () async {
+            final ok = await confirm(context,
+                title: tr('¿Olvidar esta PC?'),
+                message: tr('El celular deja de escuchar su música y vuelve a la música propia. Para volver, buscala y poné un código nuevo.'),
+                action: tr('Olvidar'));
+            if (ok) await c.desconectar();
+          },
+        ),
+      ]),
+    ]);
+  }
+}
+
+/// Buscar la PC en el Wi-Fi (o escribir su dirección) y conectarla con el código.
+Future<void> buscarYConectar(BuildContext context) async {
+  final pc = await showPanel<PcEncontrada>(context, maxWidth: 460, builder: (ctx) => const _PanelBuscar());
+  if (pc == null || !context.mounted) return;
+  final cod = await _pedirCodigo(context, pc);
+  if (cod == null || !context.mounted) return;
+  final error = await conexionPc.emparejar(pc, cod);
+  if (!context.mounted) return;
+  if (error == null) {
+    toast(context, trf('Conectado con {0}', [pc.nombre]), icon: Icons.check_circle_outline_rounded);
+  } else {
+    await confirm(context, title: tr('No se pudo conectar'), message: error, action: tr('Entendido'));
+  }
+}
+
+class _PanelBuscar extends StatefulWidget {
+  const _PanelBuscar();
+  @override
+  State<_PanelBuscar> createState() => _PanelBuscarState();
+}
+
+class _PanelBuscarState extends State<_PanelBuscar> {
+  List<PcEncontrada>? _pcs;
+  bool _buscando = false;
+  final _ip = TextEditingController();
+  String? _errorIp;
+
+  @override
+  void initState() {
+    super.initState();
+    _buscar();
+  }
+
+  @override
+  void dispose() {
+    _ip.dispose();
+    super.dispose();
+  }
+
+  Future<void> _buscar() async {
+    setState(() => _buscando = true);
+    final r = await conexionPc.buscar();
+    if (!mounted) return;
+    setState(() {
+      _pcs = r;
+      _buscando = false;
+    });
+  }
+
+  Future<void> _probarIp() async {
+    final ip = _ip.text.trim();
+    if (!RegExp(r'^\d{1,3}(\.\d{1,3}){3}$').hasMatch(ip)) {
+      setState(() => _errorIp = tr('Escribila como aparece en la PC (por ejemplo 192.168.0.10).'));
+      return;
+    }
+    setState(() => _errorIp = null);
+    final pc = await conexionPc.probar(ip);
+    if (!mounted) return;
+    if (pc == null) {
+      setState(() => _errorIp = tr('No hay una PC compartiendo música en esa dirección.'));
+    } else {
+      Navigator.pop(context, pc);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final p = pal(context);
+    return Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+      panelTitle(p, tr('MÚSICA DE LA PC'), tr('Elegí tu PC')),
+      if (_buscando)
+        Padding(
+          padding: const EdgeInsets.symmetric(vertical: 18),
+          child: Row(mainAxisAlignment: MainAxisAlignment.center, children: [
+            SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2.4, color: p.accentInk)),
+            const SizedBox(width: 12),
+            Text(tr('Buscando en el Wi-Fi…'), style: TextStyle(color: p.muted, fontWeight: FontWeight.w600)),
+          ]),
+        )
+      else if ((_pcs ?? const []).isEmpty)
+        _Aviso(
+          palette: p,
+          malo: true,
+          texto: tr('No apareció ninguna PC. Revisá que la PC esté prendida, con Música JB Nube abierta y «Compartir mi música con el celular» encendido, y que los dos estén en el mismo Wi-Fi.'),
+        )
+      else
+        Container(
+          decoration: BoxDecoration(color: p.input, borderRadius: BorderRadius.circular(14), border: Border.all(color: p.line)),
+          child: Column(children: [
+            for (final (i, pc) in _pcs!.indexed) ...[
+              if (i > 0) Divider(height: 1, indent: 56, color: p.line),
+              ListTile(
+                leading: Icon(Icons.desktop_windows_rounded, color: p.accentInk),
+                title: Text(pc.nombre, style: TextStyle(color: p.text, fontWeight: FontWeight.w800)),
+                subtitle: Text(trf('{0} canciones · {1}', [pc.canciones, pc.ip]), style: TextStyle(color: p.muted, fontWeight: FontWeight.w500)),
+                trailing: Icon(Icons.chevron_right_rounded, color: p.faint),
+                onTap: () => Navigator.pop(context, pc),
+              ),
+            ],
+          ]),
+        ),
+      const SizedBox(height: 14),
+      Text(tr('¿No aparece? Escribí la dirección que muestra la PC al tocar «Conectar un celular»:'),
+          style: TextStyle(color: p.muted, fontWeight: FontWeight.w500, fontSize: 12.5, height: 1.35)),
+      const SizedBox(height: 8),
+      Row(children: [
+        Expanded(
+          child: TextField(
+            controller: _ip,
+            keyboardType: const TextInputType.numberWithOptions(decimal: true),
+            inputFormatters: [FilteringTextInputFormatter.allow(RegExp(r'[0-9.]')), LengthLimitingTextInputFormatter(15)],
+            style: TextStyle(fontSize: 15, color: p.text, fontWeight: FontWeight.w600),
+            decoration: _deco(p, '192.168.0.10', _errorIp),
+            onSubmitted: (_) => _probarIp(),
+          ),
+        ),
+        const SizedBox(width: 8),
+        SoftButton(icon: Icons.arrow_forward_rounded, label: tr('Probar'), onTap: _probarIp),
+      ]),
+      const SizedBox(height: 14),
+      Row(mainAxisAlignment: MainAxisAlignment.end, children: [
+        TextButton(
+          onPressed: _buscando ? null : _buscar,
+          child: Text(tr('Buscar otra vez'), style: TextStyle(color: p.accentInk, fontWeight: FontWeight.w800)),
+        ),
+        TextButton(
+          onPressed: () => Navigator.pop(context),
+          child: Text(tr('Cancelar'), style: TextStyle(color: p.muted, fontWeight: FontWeight.w700)),
+        ),
+      ]),
+    ]);
+  }
+}
+
+Future<String?> _pedirCodigo(BuildContext context, PcEncontrada pc) {
+  final ctl = TextEditingController();
+  return showPanel<String>(context, maxWidth: 420, builder: (ctx) {
+    final p = pal(ctx);
+    void listo() {
+      final v = ctl.text.replaceAll(' ', '');
+      if (v.length == 6) Navigator.pop(ctx, v);
+    }
+
+    return Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+      panelTitle(p, tr('CONECTAR'), pc.nombre),
+      Text(tr('En la PC: Ajustes → «Conectar un celular». Escribí acá el código de 6 números que aparece.'),
+          style: TextStyle(color: p.muted, fontWeight: FontWeight.w500, height: 1.4)),
+      const SizedBox(height: 14),
+      TextField(
+        controller: ctl,
+        autofocus: true,
+        keyboardType: TextInputType.number,
+        textAlign: TextAlign.center,
+        inputFormatters: [FilteringTextInputFormatter.digitsOnly, LengthLimitingTextInputFormatter(6)],
+        style: TextStyle(fontSize: 28, letterSpacing: 8, color: p.strong, fontWeight: FontWeight.w900),
+        decoration: _deco(p, '000000', null),
+        onChanged: (v) {
+          if (v.length == 6) listo();
+        },
+        onSubmitted: (_) => listo(),
+      ),
+      const SizedBox(height: 16),
+      Row(mainAxisAlignment: MainAxisAlignment.end, children: [
+        TextButton(
+          onPressed: () => Navigator.pop(ctx),
+          child: Text(tr('Cancelar'), style: TextStyle(color: p.muted, fontWeight: FontWeight.w700)),
+        ),
+        const SizedBox(width: 8),
+        PrimaryButton(icon: Icons.link_rounded, label: tr('Conectar'), onTap: listo),
+      ]),
+    ]);
+  });
+}
+
+// ── piezas ─────────────────────────────────────────────────────────────────
+
+InputDecoration _deco(Palette p, String hint, String? error) => InputDecoration(
+      hintText: hint,
+      errorText: error,
+      errorMaxLines: 3,
+      filled: true,
+      fillColor: p.input,
+      hintStyle: TextStyle(color: p.faint),
+      enabledBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(12), borderSide: BorderSide(color: p.lineStrong)),
+      focusedBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(12), borderSide: BorderSide(color: Palette.accent, width: 1.5)),
+      errorBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(12), borderSide: const BorderSide(color: Color(0xFFDC2626))),
+      focusedErrorBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(12), borderSide: const BorderSide(color: Color(0xFFDC2626), width: 1.5)),
+    );
+
+class _Interruptor extends StatelessWidget {
+  const _Interruptor({required this.palette, required this.title, required this.subtitle, required this.value, required this.onChanged});
+  final Palette palette;
+  final String title, subtitle;
+  final bool value;
+  final ValueChanged<bool> onChanged;
+  @override
+  Widget build(BuildContext context) {
+    final p = palette;
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 6),
+      child: Row(children: [
+        Expanded(
+          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            Text(title, style: TextStyle(fontSize: 14, fontWeight: FontWeight.w700, color: p.text)),
+            const SizedBox(height: 2),
+            Text(subtitle, style: TextStyle(fontSize: 12.5, color: p.muted, fontWeight: FontWeight.w500)),
+          ]),
+        ),
+        const SizedBox(width: 12),
+        Switch(value: value, onChanged: onChanged, activeThumbColor: p.onAccent, activeTrackColor: Palette.accent),
+      ]),
+    );
+  }
+}
+
+class _Aviso extends StatelessWidget {
+  const _Aviso({required this.palette, required this.texto, this.malo = false});
+  final Palette palette;
+  final String texto;
+  final bool malo;
+  @override
+  Widget build(BuildContext context) => Text(texto,
+      style: TextStyle(
+          fontSize: 12.5, height: 1.4, color: malo ? const Color(0xFFDC2626) : palette.muted, fontWeight: FontWeight.w500));
+}
+
+String _cuando(DateTime d) {
+  final dif = DateTime.now().difference(d);
+  if (dif.inMinutes < 1) return tr('recién');
+  if (dif.inHours < 1) return trf('hace {0} min', [dif.inMinutes]);
+  if (dif.inDays < 1) return trf('hace {0} h', [dif.inHours]);
+  return '${d.day.toString().padLeft(2, '0')}/${d.month.toString().padLeft(2, '0')} ${d.hour.toString().padLeft(2, '0')}:${d.minute.toString().padLeft(2, '0')}';
+}

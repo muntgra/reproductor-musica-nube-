@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="widget_label">Música JB Nube · Barra</string>
+    <string name="widget_desc">La canción que suena, con anterior, pausa y siguiente</string>
+    <string name="widget_label_card">Música JB Nube · Tarjeta</string>
+    <string name="widget_desc_card">Carátula grande, canción, artista y controles grandes</string>
+    <string name="widget_label_cover">Música JB Nube · Carátula</string>
+    <string name="widget_desc_cover">La carátula de lo que suena, con pausa y siguiente</string>
+    <string name="widget_label_mini">Música JB Nube · Mini</string>
+    <string name="widget_desc_mini">Chiquito: carátula, pausa y siguiente</string>
+</resources>

@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Nombres de los widgets con el teléfono en inglés (en español: values/strings.xml). -->
+<resources>
+    <string name="widget_label">Music · Bar</string>
+    <string name="widget_desc">The playing song, with previous, pause and next</string>
+    <string name="widget_label_card">Music · Card</string>
+    <string name="widget_desc_card">Big cover, song, artist and big controls</string>
+    <string name="widget_label_cover">Music · Cover</string>
+    <string name="widget_desc_cover">The cover of what\'s playing, with pause and next</string>
+    <string name="widget_label_mini">Music · Mini</string>
+    <string name="widget_desc_mini">Tiny: cover, pause and next</string>
+</resources>

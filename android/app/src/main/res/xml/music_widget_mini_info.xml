@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Mini 2 x 1 -->
+<appwidget-provider xmlns:android="http://schemas.android.com/apk/res/android"
+    android:description="@string/widget_desc_mini"
+    android:initialLayout="@layout/widget_mini"
+    android:previewLayout="@layout/widget_mini"
+    android:minWidth="110dp"
+    android:minHeight="56dp"
+    android:minResizeWidth="100dp"
+    android:minResizeHeight="50dp"
+    android:targetCellWidth="2"
+    android:targetCellHeight="1"
+    android:resizeMode="horizontal|vertical"
+    android:updatePeriodMillis="0"
+    android:widgetCategory="home_screen" />

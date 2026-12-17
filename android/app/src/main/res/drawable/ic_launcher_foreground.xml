@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Logo Música: nota maciza y tres ondas del color de acento que se van apagando (mismo dibujo que assets/logo/logo.svg). -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp" android:height="108dp" android:viewportWidth="108" android:viewportHeight="108">
+  <!-- El cuadro de 64 del logo, escalado a la zona segura de 66 (centrada en 108). -->
+  <group android:translateX="21" android:translateY="21" android:scaleX="1.03125" android:scaleY="1.03125">
+    <group android:rotation="-20" android:pivotX="13.58" android:pivotY="45.4">
+      <path android:pathData="M7.58,45.40a6.0,4.5 0 1,0 12.00,0a6.0,4.5 0 1,0 -12.00,0Z" android:fillColor="#FF4B8EF7"/>
+    </group>
+    <group android:rotation="-20" android:pivotX="31.58" android:pivotY="41.4">
+      <path android:pathData="M25.58,41.40a6.0,4.5 0 1,0 12.00,0a6.0,4.5 0 1,0 -12.00,0Z" android:fillColor="#FF4B8EF7"/>
+    </group>
+    <path android:pathData="M15.67 45.40V18.90L36.67 13.90V41.40H33.67V20.61L18.67 24.19V45.40Z" android:fillColor="#FF4B8EF7" android:strokeWidth="0.6" android:strokeLineJoin="round" android:strokeColor="#FF4B8EF7"/>
+    <path android:pathData="M41.72 27.58A6.6 6.6 0 0 1 41.72 36.42" android:strokeColor="#FF3B82F6" android:strokeAlpha="1.0" android:strokeWidth="3.3" android:strokeLineCap="round"/>
+    <path android:pathData="M45.88 23.84A12.2 12.2 0 0 1 45.88 40.16" android:strokeColor="#FF3B82F6" android:strokeAlpha="0.72" android:strokeWidth="3.3" android:strokeLineCap="round"/>
+    <path android:pathData="M50.05 20.09A17.8 17.8 0 0 1 50.05 43.91" android:strokeColor="#FF3B82F6" android:strokeAlpha="0.45" android:strokeWidth="3.3" android:strokeLineCap="round"/>
+  </group>
+</vector>

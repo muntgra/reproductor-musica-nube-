@@ -1,0 +1,69 @@
+name: reproductor
+description: "Música JB Nube — la música de la PC en el celular, por el Wi-Fi de la casa."
+publish_to: 'none'
+
+# La versión real la pone la compilación automática de GitHub
+# (--build-name 1.0.N --build-number N), así cada APK nuevo tiene un número mayor.
+version: 1.0.0+1
+
+environment:
+  sdk: ^3.5.0
+
+dependencies:
+  flutter:
+    sdk: flutter
+
+  # Motor de reproducción basado en libmpv/FFmpeg: lee prácticamente cualquier
+  # formato de audio (MP3, FLAC, ALAC, M4A, OGG, Opus, WAV, WMA, APE, AIFF, DSD...).
+  media_kit: ^1.1.11
+  media_kit_libs_audio: ^1.0.5
+
+  # Reproducción en segundo plano + controles en notificación, pantalla de
+  # bloqueo, auriculares y Bluetooth (solo Android; en Windows no se inicializa).
+  audio_service: ^0.18.18
+  audio_session: any
+
+  # Lectura de etiquetas (título, artista, álbum, carátula) en Dart puro, para
+  # poder hacerla en un hilo aparte sin trabar la interfaz.
+  audio_metadata_reader: any
+
+  permission_handler: any
+  path_provider: ^2.1.4
+  shared_preferences: ^2.3.2
+  file_picker: ^13.0.0
+  flutter_svg: ^2.0.10
+  url_launcher: any
+
+  # Solo PC: ocultar la ventana a la bandeja del sistema y seguir sonando.
+  window_manager: any
+  tray_manager: any
+
+dev_dependencies:
+  flutter_lints: any
+  flutter_test:
+    sdk: flutter
+  # Solo para las pruebas: genera imágenes JPEG/PNG de verdad.
+  image: any
+
+flutter:
+  uses-material-design: true
+
+  assets:
+    - assets/logo/logo.svg
+    - assets/logo/app_icon.ico
+
+  # Inter: la misma tipografía de los dashboards (extraída del Registro de Trabajo,
+  # convertida a pesos fijos 400–800).
+  fonts:
+    - family: Inter
+      fonts:
+        - asset: assets/fonts/Inter-400.ttf
+          weight: 400
+        - asset: assets/fonts/Inter-500.ttf
+          weight: 500
+        - asset: assets/fonts/Inter-600.ttf
+          weight: 600
+        - asset: assets/fonts/Inter-700.ttf
+          weight: 700
+        - asset: assets/fonts/Inter-800.ttf
+          weight: 800

@@ -1,0 +1,118 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- WIDGET "Música · Barra" (4×1) de la pantalla de inicio: carátula, canción y artista, y
+     los botones anterior / play-pausa / siguiente. Los colores se ponen desde
+     MusicWidget.kt para que coincidan con el tema y el acento de la app. -->
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/w_root"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent">
+
+    <ImageView
+        android:id="@+id/w_bg"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:scaleType="fitXY"
+        android:src="@drawable/w_bg"
+        android:importantForAccessibility="no" />
+
+    <!-- Brillo del color de la app (lo tiñe MusicWidget.kt). -->
+    <ImageView
+        android:id="@+id/w_glow"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:scaleType="fitXY"
+        android:src="@drawable/w_glow"
+        android:importantForAccessibility="no" />
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:gravity="center_vertical"
+        android:orientation="horizontal"
+        android:paddingStart="10dp"
+        android:paddingEnd="8dp">
+
+        <ImageView
+            android:id="@+id/w_art"
+            android:layout_width="52dp"
+            android:layout_height="52dp"
+            android:scaleType="centerCrop"
+            android:src="@mipmap/ic_launcher"
+            android:contentDescription="Carátula" />
+
+        <LinearLayout
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="12dp"
+            android:layout_marginEnd="4dp"
+            android:layout_weight="1"
+            android:orientation="vertical">
+
+            <TextView
+                android:id="@+id/w_title"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:ellipsize="end"
+                android:fontFamily="sans-serif-medium"
+                android:maxLines="1"
+                android:text="Música JB Nube"
+                android:textColor="#FFFFFFFF"
+                android:textSize="15sp"
+                android:textStyle="bold" />
+
+            <TextView
+                android:id="@+id/w_artist"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="1dp"
+                android:ellipsize="end"
+                android:maxLines="1"
+                android:text="Tocá para elegir música"
+                android:textColor="#FFA1A1AA"
+                android:textSize="12.5sp" />
+        </LinearLayout>
+
+        <ImageView
+            android:id="@+id/w_prev"
+            android:layout_width="38dp"
+            android:layout_height="38dp"
+            android:background="@drawable/w_soft"
+            android:padding="8dp"
+            android:layout_marginEnd="4dp"
+            android:src="@drawable/ic_w_prev"
+            android:contentDescription="Anterior" />
+
+        <FrameLayout
+            android:id="@+id/w_play_box"
+            android:layout_width="46dp"
+            android:layout_height="46dp"
+            android:layout_marginStart="2dp"
+            android:layout_marginEnd="2dp">
+
+            <ImageView
+                android:id="@+id/w_play_bg"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:src="@drawable/w_circle"
+                android:importantForAccessibility="no" />
+
+            <ImageView
+                android:id="@+id/w_play"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:padding="11dp"
+                android:src="@drawable/ic_w_play"
+                android:contentDescription="Reproducir o pausar" />
+        </FrameLayout>
+
+        <ImageView
+            android:id="@+id/w_next"
+            android:layout_width="38dp"
+            android:layout_height="38dp"
+            android:background="@drawable/w_soft"
+            android:padding="8dp"
+            android:layout_marginStart="4dp"
+            android:src="@drawable/ic_w_next"
+            android:contentDescription="Siguiente" />
+    </LinearLayout>
+</FrameLayout>

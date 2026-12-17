@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Fondo redondeado de la variante "Carátula" (recorta la imagen en Android 12+). -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
+    <solid android:color="#FF18181B" />
+    <corners android:radius="24dp" />
+</shape>

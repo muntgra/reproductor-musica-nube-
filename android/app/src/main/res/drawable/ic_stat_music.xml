@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Ícono de la barra de estado (solo silueta). -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp" android:height="24dp" android:viewportWidth="24" android:viewportHeight="24">
+  <group android:translateX="-1.3" android:translateY="-1.7" android:scaleX="0.42857142857142855" android:scaleY="0.42857142857142855">
+    <group android:translateX="-9" android:translateY="4" android:scaleX="0.86" android:scaleY="0.86">
+      <path android:pathData="M14.324 46.697A7.2 5.4 -22 1 1 27.676 41.303A7.2 5.4 -22 1 1 14.324 46.697ZM35.324 41.697A7.2 5.4 -22 1 1 48.676 36.303A7.2 5.4 -22 1 1 35.324 41.697Z" android:fillColor="#FFFFFFFF"/>
+      <path android:pathData="M26.6 42.5V17.5L48.4 12.5V37.5" android:strokeColor="#FFFFFFFF" android:strokeWidth="4.6" android:strokeLineJoin="round"/>
+      <path android:pathData="M26.6 15.2L48.4 10.2V19.4L26.6 24.4Z" android:fillColor="#FFFFFFFF"/>
+    </group>
+    <path android:pathData="M45.20 25.32A7 7 0 0 1 45.20 34.68" android:strokeColor="#FFFFFFFF" android:strokeWidth="3.2" android:strokeLineCap="round"/>
+    <path android:pathData="M49.29 21.64A12.5 12.5 0 0 1 49.29 38.36" android:strokeColor="#FFFFFFFF" android:strokeWidth="3.2" android:strokeLineCap="round"/>
+    <path android:pathData="M53.38 17.96A18 18 0 0 1 53.38 42.04" android:strokeColor="#FFFFFFFF" android:strokeWidth="3.2" android:strokeLineCap="round"/>
+  </group>
+</vector>
