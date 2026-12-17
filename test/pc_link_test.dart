@@ -194,4 +194,24 @@ void main() {
     final directa = await cel.probar('127.0.0.1');
     expect(directa?.id, 'pc-de-prueba-0001');
   });
+
+  test('el celular: se conecta con el código, trae la lista de la PC y arma la dirección de cada canción', () async {
+    final codigo = pc.nuevoCodigo();
+    final encontrada = await conexionPc.probar('127.0.0.1');
+    expect(encontrada, isNotNull);
+    conexionPc.miId = 'celular-global-01';
+    expect(await conexionPc.emparejar(encontrada!, codigo), isNull);
+    expect(conexionPc.usando, isTrue);
+    expect(library.dePc, isTrue);
+    for (var i = 0; i < 100 && (conexionPc.trayendo || library.tracks.isEmpty); i++) {
+      await Future<void>.delayed(const Duration(milliseconds: 50));
+    }
+    expect(conexionPc.estado, EstadoPc.conectada, reason: conexionPc.error);
+    expect(library.tracks.single.title, 'Tema de Prueba');
+    expect(conexionPc.urlAudio(_cancion.path), startsWith('http://127.0.0.1:$puertoMusica/audio?p='));
+    expect(conexionPc.cabeceras['x-aparato'], 'celular-global-01');
+    // (sin desconectar: eso vuelve a escanear este aparato)
+    conexionPc.usarPc = false;
+    conexionPc.revisarCadaTanto();
+  });
 }
