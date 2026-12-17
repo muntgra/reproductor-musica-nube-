@@ -203,9 +203,16 @@ void main() {
     expect(await conexionPc.emparejar(encontrada!, codigo), isNull);
     expect(conexionPc.usando, isTrue);
     expect(library.dePc, isTrue);
-    for (var i = 0; i < 100 && (conexionPc.trayendo || library.tracks.isEmpty); i++) {
+    // (en esta prueba la «PC» y el «celular» comparten la misma biblioteca en
+    // memoria: al pasar el celular a la música de la PC, se vació también lo que
+    // la PC comparte; se la vuelve a llenar y se pide la lista otra vez)
+    for (var i = 0; i < 100 && conexionPc.trayendo; i++) {
       await Future<void>.delayed(const Duration(milliseconds: 50));
     }
+    library.ponerParaPrueba([
+      Track(path: _cancion.path, title: 'Tema de Prueba', artist: 'Banda Inventada', album: 'Disco Inventado', albumArtist: 'Banda Inventada', size: 10000, modified: 1),
+    ]);
+    await conexionPc.sincronizar(forzar: true);
     expect(conexionPc.estado, EstadoPc.conectada, reason: conexionPc.error);
     expect(library.tracks.single.title, 'Tema de Prueba');
     expect(conexionPc.urlAudio(_cancion.path), startsWith('http://127.0.0.1:$puertoMusica/audio?p='));
