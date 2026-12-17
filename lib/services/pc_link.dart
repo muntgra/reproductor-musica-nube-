@@ -393,7 +393,7 @@ class ConexionPc extends ChangeNotifier {
               'tracks': [for (final t in library.allTracks) t.toJson()],
             };
             final rev = _revision;
-            _lista = await Isolate.run(() => GZipCodec(level: 6).encode(utf8.encode(jsonEncode(datos))));
+            _lista = await _comprimirEnOtroHilo(datos);
             _listaRev = rev;
           }
           res.statusCode = 200;
@@ -842,7 +842,7 @@ class ConexionPc extends ChangeNotifier {
       if (r.statusCode == 401) throw _Rechazo('La PC ya no reconoce este celular. Volvé a conectarlos.');
       if (r.statusCode == 403) throw _Rechazo('La PC solo acepta pedidos desde la red de la casa.');
       if (r.statusCode != 200) throw _Rechazo('La PC contestó con un error (${r.statusCode}).');
-      return await Isolate.run(() => _Lista.leer(bytes));
+      return await _leerEnOtroHilo(bytes);
     } finally {
       c.close();
     }
@@ -986,3 +986,11 @@ class _Lista {
     return _Lista('${j['rev'] ?? ''}', j['nombre'] as String?, tracks, false);
   }
 }
+
+// (Estas dos van AFUERA de la clase a propósito: una tarea para otro hilo se
+// lleva todo lo que «ve» la función donde se escribe, y adentro de los pedidos
+// hay conexiones abiertas que no se pueden pasar a otro hilo.)
+Future<List<int>> _comprimirEnOtroHilo(Map<String, Object?> datos) =>
+    Isolate.run(() => GZipCodec(level: 6).encode(utf8.encode(jsonEncode(datos))));
+
+Future<_Lista> _leerEnOtroHilo(List<int> bytes) => Isolate.run(() => _Lista.leer(bytes));
