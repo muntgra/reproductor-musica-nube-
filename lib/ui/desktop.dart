@@ -54,6 +54,7 @@ import 'seek_bar.dart';
 import 'section_icons.dart';
 import 'theme.dart';
 import 'widgets.dart';
+import 'nube_style.dart';
 
 enum Section { home, songs, albums, artists, genres, folders, favorites, recent, mostPlayed, recentlyAdded, audios, playlist }
 
@@ -422,6 +423,7 @@ class _DesktopShellState extends State<DesktopShell> {
     final p = pal(context);
     return Scaffold(
       key: _scaffold,
+      // (Nube: el fondo es el cielo de nube_style.dart; todo flota encima)
       backgroundColor: p.bg,
       // Panel de ajustes: engranaje, logo o Ctrl+,. (En PC ya no se abre
       // arrastrando desde el borde derecho: ahí está la barra de
@@ -432,7 +434,9 @@ class _DesktopShellState extends State<DesktopShell> {
       body: Builder(
         builder: (context) => ListenableBuilder(
         listenable: Listenable.merge([desktopNav, library, userData]),
-        builder: (context, _) => Column(children: [
+        builder: (context, _) => Stack(children: [
+          const Positioned.fill(child: CieloFondo()),
+          Column(children: [
           Expanded(
             child: Row(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
               // Sin "const": así se redibujan cada vez que cambia la biblioteca o la navegación.
@@ -443,12 +447,12 @@ class _DesktopShellState extends State<DesktopShell> {
               AnimatedContainer(
                 duration: const Duration(milliseconds: 300),
                 curve: kAnimCurve,
-                width: desktopNav.panel == SidePanel.none ? 0 : 380,
+                width: desktopNav.panel == SidePanel.none ? 0 : 392,
                 child: ClipRect(
                   child: OverflowBox(
                     alignment: Alignment.centerLeft,
-                    minWidth: 380,
-                    maxWidth: 380,
+                    minWidth: 392,
+                    maxWidth: 392,
                     child: AnimatedSwitcher(
                       duration: kAnim,
                       transitionBuilder: fadeScaleTransition,
@@ -462,6 +466,7 @@ class _DesktopShellState extends State<DesktopShell> {
             ]),
           ),
           const _PlayerBar(),
+        ]),
         ]),
       ),
       ),
@@ -493,7 +498,12 @@ class _Sidebar extends StatelessWidget {
               margin: const EdgeInsets.symmetric(vertical: 2),
               padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
               decoration: BoxDecoration(
-                color: inSection ? p.accentSoft : (hover ? p.chip : Colors.transparent),
+                // (Nube: la sección elegida, con un degradé del color de lo que suena y un leve brillo)
+                color: inSection ? null : (hover ? p.chip : Colors.transparent),
+                gradient: inSection
+                    ? LinearGradient(colors: [Palette.accent.withValues(alpha: p.dark ? 0.30 : 0.20), Palette.accent.withValues(alpha: p.dark ? 0.08 : 0.05)])
+                    : null,
+                boxShadow: inSection ? [BoxShadow(color: Palette.accent.withValues(alpha: 0.18), blurRadius: 16, spreadRadius: -6)] : null,
                 borderRadius: BorderRadius.circular(12),
                 border: Border.all(color: inSection ? Palette.accent.withValues(alpha: 0.25) : Colors.transparent),
               ),
@@ -522,12 +532,11 @@ class _Sidebar extends StatelessWidget {
       );
     }
 
+    // (Nube: la barra lateral es un panel de vidrio que flota sobre el cielo)
     return Container(
       width: 264,
-      decoration: BoxDecoration(
-        color: p.dark ? const Color(0xFF0A101C) : const Color(0xFFFFFFFF),
-        border: Border(right: BorderSide(color: p.line)),
-      ),
+      margin: const EdgeInsets.fromLTRB(12, 12, 0, 12),
+      decoration: vidrio(p, radio: 24),
       padding: const EdgeInsets.fromLTRB(16, 18, 16, 14),
       child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
         Row(children: [
@@ -630,6 +639,8 @@ class _Sidebar extends StatelessWidget {
           ),
           const SizedBox(height: 14),
         ],
+        // La nube: compartiendo o no, y cuántos celulares escuchan
+        EstadoNube(onTap: () => openSettings(context)),
       ]),
     );
   }
@@ -1528,7 +1539,12 @@ class _TableHeader extends StatelessWidget {
     return Container(
       height: 40,
       padding: const EdgeInsets.symmetric(horizontal: 20),
-      decoration: BoxDecoration(color: p.bg, border: Border(bottom: BorderSide(color: p.line))),
+      // (Nube: encabezado fijo de vidrio, se lee sobre el cielo y tapa las filas que pasan abajo)
+      decoration: BoxDecoration(
+        color: p.dark ? const Color(0xF20E1526) : const Color(0xF2F5F8FD),
+        borderRadius: BorderRadius.circular(12),
+        border: Border.all(color: p.line),
+      ),
       child: Row(children: [
         SizedBox(width: _wNum, child: Center(child: Text('#', style: labelStyle(p)))),
         const SizedBox(width: 8),
@@ -2270,13 +2286,14 @@ class _PlayerBar extends StatelessWidget {
           onVerticalDragEnd: (d) {
             if (t != null && (d.primaryVelocity ?? 0) < -250) openNowPlaying(context);
           },
+          // (Nube: la barra del reproductor flota abajo, de vidrio, con un brillo del color de lo que suena)
           child: Container(
-          height: 96,
-          decoration: BoxDecoration(
-            color: p.dark ? const Color(0xFF111113) : Colors.white,
-            border: Border(top: BorderSide(color: p.lineStrong)),
-            boxShadow: [BoxShadow(color: Colors.black.withValues(alpha: p.dark ? 0.35 : 0.06), blurRadius: 20, offset: const Offset(0, -4))],
-          ),
+          height: 92,
+          margin: const EdgeInsets.fromLTRB(12, 10, 12, 12),
+          decoration: vidrio(p, radio: 26, fuerte: true).copyWith(boxShadow: [
+            BoxShadow(color: Colors.black.withValues(alpha: p.dark ? 0.45 : 0.10), blurRadius: 30, offset: const Offset(0, 10)),
+            BoxShadow(color: Palette.accent.withValues(alpha: t == null ? 0 : (p.dark ? 0.22 : 0.16)), blurRadius: 40, spreadRadius: -12),
+          ]),
           padding: const EdgeInsets.symmetric(horizontal: 20),
           child: Row(children: [
             // ── Izquierda: lo que suena
@@ -2559,10 +2576,9 @@ class _QueuePanel extends StatelessWidget {
   Widget build(BuildContext context) {
     final p = pal(context);
     return Container(
-      decoration: BoxDecoration(
-        color: p.dark ? const Color(0xFF0A101C) : Colors.white,
-        border: Border(left: BorderSide(color: p.line)),
-      ),
+      margin: const EdgeInsets.fromLTRB(0, 12, 12, 0),
+      clipBehavior: Clip.antiAlias,
+      decoration: vidrio(p, radio: 24, fuerte: true),
       // Mismo diseño que la cola del reproductor grande (queue_view.dart).
       child: QueueView(onClose: desktopNav.toggleQueue, closeTooltip: tr('Cerrar  (Ctrl+Q)')),
     );
@@ -2575,10 +2591,9 @@ class _LyricsPanel extends StatelessWidget {
   Widget build(BuildContext context) {
     final p = pal(context);
     return Container(
-      decoration: BoxDecoration(
-        color: p.dark ? const Color(0xFF0A101C) : Colors.white,
-        border: Border(left: BorderSide(color: p.line)),
-      ),
+      margin: const EdgeInsets.fromLTRB(0, 12, 12, 0),
+      clipBehavior: Clip.antiAlias,
+      decoration: vidrio(p, radio: 24, fuerte: true),
       child: ValueListenableBuilder<int>(
         valueListenable: audio.changes,
         builder: (context, _, __) {

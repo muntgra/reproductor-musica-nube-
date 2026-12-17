@@ -13,6 +13,7 @@ import 'actions.dart';
 import 'player_host.dart';
 import 'theme.dart';
 import 'widgets.dart';
+import 'nube_style.dart';
 
 class CollectionScreen extends StatelessWidget {
   const CollectionScreen({
@@ -81,7 +82,10 @@ class CollectionScreen extends StatelessWidget {
     final coverSize = wide ? 200.0 : 150.0;
     return Scaffold(
       backgroundColor: p.bg,
-      body: PlayerHost(
+      // (Nube: el mismo cielo de fondo que la pantalla principal)
+      body: Stack(children: [
+        const Positioned.fill(child: CieloFondo()),
+        PlayerHost(
         child: SafeArea(
         bottom: false,
         child: Column(children: [
@@ -259,6 +263,7 @@ class CollectionScreen extends StatelessWidget {
         ]),
       ),
       ),
+      ]),
     );
   }
 }

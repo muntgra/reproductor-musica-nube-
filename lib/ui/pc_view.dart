@@ -8,9 +8,13 @@
 // =============================================================================
 
 import 'dart:async';
+import 'dart:io';
 
 import 'package:flutter/material.dart';
+
 import 'package:flutter/services.dart';
+import 'package:mobile_scanner/mobile_scanner.dart';
+import 'package:qr_flutter/qr_flutter.dart';
 
 import '../core.dart';
 import '../i18n.dart';
@@ -120,7 +124,18 @@ class _EnLaPc extends StatelessWidget {
         ),
         const SizedBox(height: 10),
         Wrap(spacing: 8, runSpacing: 8, children: [
-          SoftButton(icon: Icons.phonelink_ring_rounded, label: tr('Conectar un celular'), onTap: () => _mostrarCodigo(context)),
+          SoftButton(icon: Icons.qr_code_2_rounded, label: tr('Conectar un celular'), onTap: () => _mostrarCodigo(context)),
+          // (si el celular no encuentra la PC, casi siempre es el Firewall de Windows: se abre su
+          // lista de apps permitidas para tildar Música JB Nube; la app no toca el Firewall sola)
+          if (Platform.isWindows)
+            Tooltip(
+              message: tr('Si el celular no encuentra la PC: en la lista, tildá «MusicaNube» en Privada (y en Pública si tu Wi-Fi figura como red pública).'),
+              child: SoftButton(
+                icon: Icons.shield_outlined,
+                label: tr('Firewall de Windows'),
+                onTap: () => Process.run('control.exe', ['/name', 'Microsoft.WindowsFirewall', '/page', 'pageConfigureApps']),
+              ),
+            ),
         ]),
         const SizedBox(height: 12),
         if (c.aparatos.isEmpty)
@@ -144,7 +159,7 @@ class _EnLaPc extends StatelessWidget {
     c.nuevoCodigo();
     final ips = await c.misDirecciones();
     if (!context.mounted) return;
-    await showPanel<void>(context, maxWidth: 460, builder: (ctx) => _PanelCodigo(ips: ips));
+    await showPanel<void>(context, maxWidth: 520, builder: (ctx) => _PanelCodigo(ips: ips));
     // (cerrado el panel, el código deja de valer)
     c.codigo = null;
   }
@@ -160,17 +175,31 @@ class _PanelCodigo extends StatefulWidget {
 class _PanelCodigoState extends State<_PanelCodigo> {
   Timer? _t;
   int _antes = 0;
+  String? _qr;
+
+  Future<void> _armarQr() async {
+    final l = await conexionPc.linkQr();
+    if (mounted) setState(() => _qr = l);
+  }
+
   @override
   void initState() {
     super.initState();
     _antes = conexionPc.aparatos.length;
+    _armarQr();
     _t = Timer.periodic(const Duration(seconds: 1), (_) {
       if (!mounted) return;
+      final c = conexionPc;
       // conectado: se cierra solo
-      if (conexionPc.codigo == null && conexionPc.aparatos.length > _antes) {
+      if (c.codigo == null && c.aparatos.length > _antes) {
         Navigator.pop(context);
         toast(context, tr('Celular conectado'), icon: Icons.check_circle_outline_rounded);
         return;
+      }
+      // vencido (o anulado por intentos errados): uno nuevo solo, con su QR
+      if (c.codigo == null || (c.vence != null && DateTime.now().isAfter(c.vence!))) {
+        c.nuevoCodigo();
+        _armarQr();
       }
       setState(() {});
     });
@@ -188,25 +217,53 @@ class _PanelCodigoState extends State<_PanelCodigo> {
     final quedan = c.vence == null ? 0 : c.vence!.difference(DateTime.now()).inSeconds;
     final vigente = c.codigo != null && quedan > 0;
     return Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-      panelTitle(p, tr('CONECTAR UN CELULAR'), tr('Escribí este código en el celular')),
+      panelTitle(p, tr('CONECTAR UN CELULAR'), tr('Escaneá este QR con el celular')),
       Text(
-        tr('En el celular: Ajustes → Música de la PC → «Buscar mi PC», elegí esta PC y escribí el código.'),
+        tr('En el celular: Música JB Nube → «Escanear el QR de la PC» (o Ajustes → Música de la PC). Se conecta solo.'),
         style: TextStyle(color: p.muted, fontWeight: FontWeight.w500, height: 1.4),
       ),
       const SizedBox(height: 16),
+      Center(
+        child: Container(
+          padding: const EdgeInsets.all(14),
+          decoration: BoxDecoration(
+            color: Colors.white,
+            borderRadius: BorderRadius.circular(20),
+            boxShadow: [BoxShadow(color: Palette.accent.withValues(alpha: 0.25), blurRadius: 30, spreadRadius: -6)],
+          ),
+          child: SizedBox(
+            width: 230,
+            height: 230,
+            child: _qr == null || !vigente
+                ? const Center(child: CircularProgressIndicator(strokeWidth: 2.5))
+                : QrImageView(
+                    data: _qr!,
+                    size: 230,
+                    padding: EdgeInsets.zero,
+                    backgroundColor: Colors.white,
+                    eyeStyle: const QrEyeStyle(eyeShape: QrEyeShape.circle, color: Color(0xFF0F172A)),
+                    dataModuleStyle: const QrDataModuleStyle(dataModuleShape: QrDataModuleShape.circle, color: Color(0xFF1E3A8A)),
+                  ),
+          ),
+        ),
+      ),
+      const SizedBox(height: 14),
+      Text(tr('¿Sin cámara? Escribí este código en el celular («Buscar mi PC»):'),
+          textAlign: TextAlign.center, style: TextStyle(color: p.muted, fontWeight: FontWeight.w600, fontSize: 12.5)),
+      const SizedBox(height: 8),
       Container(
-        padding: const EdgeInsets.symmetric(vertical: 18),
+        padding: const EdgeInsets.symmetric(vertical: 10),
         decoration: BoxDecoration(color: p.accentSoft, borderRadius: BorderRadius.circular(16)),
         child: Center(
           child: Text(
             vigente ? '${c.codigo!.substring(0, 3)} ${c.codigo!.substring(3)}' : '— — —',
-            style: TextStyle(fontSize: 40, fontWeight: FontWeight.w900, letterSpacing: 6, color: p.accentInk, fontFeatures: const [FontFeature.tabularFigures()]),
+            style: TextStyle(fontSize: 30, fontWeight: FontWeight.w900, letterSpacing: 6, color: p.accentInk, fontFeatures: const [FontFeature.tabularFigures()]),
           ),
         ),
       ),
       const SizedBox(height: 10),
       Text(
-        vigente ? trf('Vale {0}:{1} minutos y sirve una sola vez.', [quedan ~/ 60, (quedan % 60).toString().padLeft(2, '0')]) : tr('El código venció: pedí otro.'),
+        vigente ? trf('Se renueva solo en {0}:{1} · sirve una sola vez', [quedan ~/ 60, (quedan % 60).toString().padLeft(2, '0')]) : tr('Armando un código nuevo…'),
         textAlign: TextAlign.center,
         style: TextStyle(color: p.muted, fontWeight: FontWeight.w600, fontSize: 12.5),
       ),
@@ -220,11 +277,6 @@ class _PanelCodigoState extends State<_PanelCodigo> {
       ],
       const SizedBox(height: 16),
       Row(mainAxisAlignment: MainAxisAlignment.end, children: [
-        if (!vigente)
-          TextButton(
-            onPressed: () => setState(c.nuevoCodigo),
-            child: Text(tr('Otro código'), style: TextStyle(color: p.accentInk, fontWeight: FontWeight.w800)),
-          ),
         TextButton(
           onPressed: () => Navigator.pop(context),
           child: Text(tr('Cerrar'), style: TextStyle(color: p.muted, fontWeight: FontWeight.w700)),
@@ -292,6 +344,7 @@ class _EnElCelular extends StatelessWidget {
         ),
         const SizedBox(height: 10),
         Wrap(spacing: 8, runSpacing: 8, children: [
+          PrimaryButton(icon: Icons.qr_code_scanner_rounded, label: tr('Escanear el QR de la PC'), onTap: () => escanearYConectar(context)),
           SoftButton(icon: Icons.wifi_find_rounded, label: tr('Buscar mi PC'), onTap: () => buscarYConectar(context)),
         ]),
       ]);
@@ -359,6 +412,142 @@ class _EnElCelular extends StatelessWidget {
         ),
       ]),
     ]);
+  }
+}
+
+/// Escanear el QR que muestra la PC y conectarse solo (lo principal).
+Future<void> escanearYConectar(BuildContext context) async {
+  final texto = await Navigator.of(context).push<String>(MaterialPageRoute(builder: (_) => const _Escaner()));
+  if (texto == null || !context.mounted) return;
+  final cerrar = _esperando(context, tr('Conectando con la PC…'));
+  final error = await conexionPc.conectarConQr(texto);
+  cerrar();
+  if (!context.mounted) return;
+  if (error == null) {
+    toast(context, trf('Conectado con {0}', [conexionPc.pcNombre ?? 'la PC']), icon: Icons.check_circle_outline_rounded);
+  } else {
+    await confirm(context, title: tr('No se pudo conectar'), message: error, action: tr('Entendido'));
+  }
+}
+
+/// Un cartel de «esperá» (sin botones); devuelve cómo cerrarlo.
+VoidCallback _esperando(BuildContext context, String texto) {
+  final nav = Navigator.of(context, rootNavigator: true);
+  var abierto = true;
+  showDialog<void>(
+    context: context,
+    barrierDismissible: false,
+    builder: (ctx) {
+      final p = pal(ctx);
+      return PopScope(
+        canPop: false,
+        child: Center(
+          child: Container(
+            padding: const EdgeInsets.fromLTRB(22, 18, 22, 18),
+            decoration: BoxDecoration(color: p.card, borderRadius: BorderRadius.circular(18)),
+            child: Row(mainAxisSize: MainAxisSize.min, children: [
+              SizedBox(width: 20, height: 20, child: CircularProgressIndicator(strokeWidth: 2.4, color: p.accentInk)),
+              const SizedBox(width: 14),
+              Text(texto, style: TextStyle(color: p.text, fontWeight: FontWeight.w700, fontSize: 14, decoration: TextDecoration.none)),
+            ]),
+          ),
+        ),
+      );
+    },
+  ).whenComplete(() => abierto = false);
+  return () {
+    if (abierto) nav.pop();
+  };
+}
+
+/// La cámara para leer el QR de la PC.
+class _Escaner extends StatefulWidget {
+  const _Escaner();
+  @override
+  State<_Escaner> createState() => _EscanerState();
+}
+
+class _EscanerState extends State<_Escaner> {
+  final _camara = MobileScannerController(formats: const [BarcodeFormat.qrCode]);
+  bool _listo = false;
+  String? _aviso;
+
+  void _leer(BarcodeCapture cap) {
+    if (_listo) return;
+    for (final b in cap.barcodes) {
+      final v = (b.rawValue ?? '').trim();
+      if (ConexionPc.leerQr(v) != null) {
+        _listo = true;
+        HapticFeedback.mediumImpact();
+        Navigator.of(context).pop(v);
+        return;
+      }
+      if (_aviso == null && v.isNotEmpty) {
+        setState(() => _aviso = tr('Ese QR no es el de Música JB Nube. Apuntá al que muestra la PC en «Conectar un celular».'));
+      }
+    }
+  }
+
+  @override
+  void dispose() {
+    _camara.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final lado = (MediaQuery.sizeOf(context).width * 0.7).clamp(200.0, 320.0);
+    return Scaffold(
+      backgroundColor: Colors.black,
+      body: Stack(children: [
+        Positioned.fill(
+          child: MobileScanner(
+            controller: _camara,
+            onDetect: _leer,
+            errorBuilder: (context, error) => Center(
+              child: Padding(
+                padding: const EdgeInsets.all(28),
+                child: Text(
+                  tr('No se pudo abrir la cámara. Dale permiso a Música JB Nube en los ajustes del celular, o cerrá esto y usá «Buscar mi PC» con el código.'),
+                  textAlign: TextAlign.center,
+                  style: const TextStyle(color: Colors.white, fontSize: 15, height: 1.4),
+                ),
+              ),
+            ),
+          ),
+        ),
+        Center(
+          child: Container(
+            width: lado,
+            height: lado,
+            decoration: BoxDecoration(
+              borderRadius: BorderRadius.circular(28),
+              border: Border.all(color: Colors.white, width: 4),
+              boxShadow: const [BoxShadow(color: Color(0x6638BDF8), blurRadius: 40, spreadRadius: 2)],
+            ),
+          ),
+        ),
+        SafeArea(
+          child: Align(
+            alignment: Alignment.topLeft,
+            child: IconButton(onPressed: () => Navigator.pop(context), icon: const Icon(Icons.close_rounded, color: Colors.white, size: 28)),
+          ),
+        ),
+        SafeArea(
+          child: Align(
+            alignment: Alignment.bottomCenter,
+            child: Padding(
+              padding: const EdgeInsets.all(24),
+              child: Text(
+                _aviso ?? tr('Apuntá al QR que muestra la PC (Ajustes → Compartir con el celular → «Conectar un celular»).'),
+                textAlign: TextAlign.center,
+                style: const TextStyle(fontSize: 15, color: Colors.white, height: 1.4, fontWeight: FontWeight.w600),
+              ),
+            ),
+          ),
+        ),
+      ]),
+    );
   }
 }
 

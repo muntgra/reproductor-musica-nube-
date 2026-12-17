@@ -40,6 +40,7 @@ import 'year_summary_view.dart';
 import 'section_icons.dart';
 import '../services/pc_link.dart';
 import 'pc_view.dart';
+import 'nube_style.dart';
 
 class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});
@@ -145,7 +146,10 @@ class _HomeScreenState extends State<HomeScreen> {
         // botón «ir abajo/arriba» no hacía nada (no sabían a cuál mover). En
         // la PC no pasaba porque allá Flutter no comparte el controlador.
         body: PrimaryScrollController.none(
-          child: SettingsEdge(
+          child: Stack(children: [
+          // (Nube: el cielo de fondo; todo lo demás flota encima)
+          const Positioned.fill(child: CieloFondo()),
+          SettingsEdge(
           // PlayerHost agrega abajo la barrita del reproductor (que se arrastra
           // hacia arriba para abrir el reproductor) y, debajo, las pestañas.
           child: PlayerHost(
@@ -209,6 +213,7 @@ class _HomeScreenState extends State<HomeScreen> {
             ),
           ),
           ),
+          ]),
         ),
       ),
     );
@@ -233,7 +238,7 @@ class _TopBar extends StatelessWidget {
           const SizedBox(width: 10),
           Expanded(
             child: Material(
-              color: p.chip,
+              color: p.dark ? const Color(0x99172033) : const Color(0xCCFFFFFF),
               shape: StadiumBorder(side: BorderSide(color: p.lineStrong)),
               child: InkWell(
                 customBorder: const StadiumBorder(),
@@ -256,6 +261,8 @@ class _TopBar extends StatelessWidget {
             ),
           ),
           const SizedBox(width: 2),
+          // (Nube: la PC conectada, con su punto de estado)
+          EstadoNube(compacto: true, onTap: () => openSettings(context)),
           IconButton(
             tooltip: tr('Ajustes'),
             icon: Icon(Icons.settings_rounded, size: 25, color: p.text),
@@ -276,18 +283,18 @@ class _BottomNav extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final p = pal(context);
-    return Container(
-      decoration: BoxDecoration(
-        color: p.dark ? const Color(0xFF0E0E10) : Colors.white,
-        border: Border(top: BorderSide(color: p.line)),
-      ),
-      padding: EdgeInsets.only(bottom: MediaQuery.paddingOf(context).bottom),
+    // (Nube: las pestañas flotan abajo en una barra de vidrio redondeada)
+    return Padding(
+      padding: EdgeInsets.fromLTRB(12, 4, 12, 10 + MediaQuery.paddingOf(context).bottom),
+      child: Container(
+      decoration: vidrio(p, radio: 26, fuerte: true),
       child: SizedBox(
         height: 64,
         child: Row(children: [
           for (var i = 0; i < _mainTabs.length; i++)
             Expanded(child: _NavItem(icon: _mainTabs[i].$1, label: _mainTabs[i].$2, selected: i == index, onTap: () => onTap(i))),
         ]),
+      ),
       ),
     );
   }
@@ -313,9 +320,13 @@ class _NavItem extends StatelessWidget {
           curve: kAnimCurve,
           width: selected ? 60 : 44,
           height: 32,
+          // (Nube: la pestaña elegida brilla con el color de lo que suena)
           decoration: BoxDecoration(
-            color: selected ? p.accentSoft : Colors.transparent,
+            gradient: selected
+                ? LinearGradient(colors: [Palette.accent.withValues(alpha: p.dark ? 0.32 : 0.22), Palette.accent.withValues(alpha: p.dark ? 0.12 : 0.08)])
+                : null,
             borderRadius: BorderRadius.circular(999),
+            boxShadow: selected ? [BoxShadow(color: Palette.accent.withValues(alpha: 0.25), blurRadius: 14, spreadRadius: -4)] : null,
           ),
           alignment: Alignment.center,
           child: NavIcon(icon: icon, active: selected, size: 24, color: selected ? p.accentInk : p.faint),
@@ -447,11 +458,7 @@ class _LibStrip extends StatelessWidget {
                 child: Padding(
                   padding: const EdgeInsets.fromLTRB(16, 6, 16, 8),
                   child: Container(
-                    decoration: BoxDecoration(
-                      color: p.chip,
-                      borderRadius: BorderRadius.circular(999),
-                      border: Border.all(color: p.lineStrong),
-                    ),
+                    decoration: vidrio(p, radio: 999, fuerte: true, sombra: false),
                     padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 5),
                     child: Row(children: [
                       for (var i = 0; i < _libTabs.length; i++) ...[
@@ -598,18 +605,24 @@ class _PermissionView extends StatelessWidget {
               children: [
                 Text(tr('PRIMER PASO'), style: labelStyle(p)),
                 const SizedBox(height: 8),
-                Text(tr('Permitir el acceso a tu música'),
+                Text(tr('Conectá tu PC'),
                     style: TextStyle(fontSize: 20, fontWeight: FontWeight.w800, color: p.strong, letterSpacing: -0.3)),
                 const SizedBox(height: 10),
                 Text(
-                  tr('Para encontrar las canciones guardadas EN ESTE CELULAR, Android pide activar “Acceso a todos los archivos”: al tocar el botón se abre la pantalla del sistema, activá el interruptor y volvé atrás.\n\n¿Tu música está en la PC? Entonces no hace falta: escuchala desde ahí, sin copiar nada al teléfono.'),
+                  tr('Escuchá en este celular la música de tu PC, sin copiar nada al teléfono: en la PC abrí Música JB Nube → Ajustes → «Conectar un celular» y escaneá el QR.\n\n¿Preferís la música guardada en este celular? Usá el último botón (Android pide «Acceso a todos los archivos»).'),
                   style: TextStyle(fontSize: 14, height: 1.5, color: p.muted, fontWeight: FontWeight.w500),
                 ),
                 const SizedBox(height: 18),
                 // (Música JB Nube: lo principal es la música de la PC)
                 PrimaryButton(
-                  icon: Icons.desktop_windows_rounded,
-                  label: tr('Escuchar la música de mi PC'),
+                  icon: Icons.qr_code_scanner_rounded,
+                  label: tr('Escanear el QR de mi PC'),
+                  onTap: () => escanearYConectar(context),
+                ),
+                const SizedBox(height: 10),
+                SoftButton(
+                  icon: Icons.wifi_find_rounded,
+                  label: tr('Buscar mi PC (con el código)'),
                   onTap: () => buscarYConectar(context),
                 ),
                 const SizedBox(height: 10),
@@ -658,7 +671,7 @@ class _EmptyView extends StatelessWidget {
                 SoftButton(icon: Icons.sync_rounded, label: tr('Traer de la PC'), onTap: () => conexionPc.sincronizar(forzar: true))
               else ...[
                 if (Platform.isAndroid && !conexionPc.conectado)
-                  SoftButton(icon: Icons.desktop_windows_rounded, label: tr('Escuchar la música de mi PC'), onTap: () => buscarYConectar(context)),
+                  SoftButton(icon: Icons.qr_code_scanner_rounded, label: tr('Escanear el QR de mi PC'), onTap: () => escanearYConectar(context)),
                 if (!Platform.isIOS)
                   SoftButton(icon: Icons.add_rounded, label: tr('Agregar música…'), onTap: () => openAddMusic(context)),
               ],
@@ -1647,13 +1660,14 @@ class MiniPlayer extends StatelessWidget {
   static String _subtitle(Track t) => (t.album.trim().isEmpty || t.albumFromFolder) ? t.artist : t.album;
 
   Widget _bar(BuildContext context, Track t, Palette p) {
+        // (Nube: la barrita del reproductor es una tarjeta de vidrio que flota, con brillo del color de lo que suena)
         return Container(
-          decoration: BoxDecoration(
-            color: p.card,
-            border: Border(top: BorderSide(color: p.line)),
-            boxShadow: const [BoxShadow(color: Color(0x1A000000), blurRadius: 16, offset: Offset(0, -4))],
-          ),
-          padding: EdgeInsets.only(bottom: MediaQuery.paddingOf(context).bottom),
+          margin: EdgeInsets.fromLTRB(12, 6, 12, 6 + MediaQuery.paddingOf(context).bottom),
+          clipBehavior: Clip.antiAlias,
+          decoration: vidrio(p, radio: 20, fuerte: true).copyWith(boxShadow: [
+            BoxShadow(color: Colors.black.withValues(alpha: p.dark ? 0.4 : 0.10), blurRadius: 24, offset: const Offset(0, 8)),
+            BoxShadow(color: Palette.accent.withValues(alpha: p.dark ? 0.25 : 0.18), blurRadius: 30, spreadRadius: -10),
+          ]),
           child: MaxWidth(
             width: 1100,
             child: Column(

@@ -14,6 +14,7 @@ import 'home.dart';
 import 'player_host.dart';
 import 'theme.dart';
 import 'widgets.dart';
+import 'nube_style.dart';
 
 class SearchScreen extends StatefulWidget {
   const SearchScreen({super.key});
@@ -40,7 +41,10 @@ class _SearchScreenState extends State<SearchScreen> {
     final p = pal(context);
     return Scaffold(
       backgroundColor: p.bg,
-      body: PlayerHost(
+      // (Nube: el mismo cielo de fondo que la pantalla principal)
+      body: Stack(children: [
+        const Positioned.fill(child: CieloFondo()),
+        PlayerHost(
         child: SafeArea(
         bottom: false,
         child: Column(children: [
@@ -124,6 +128,7 @@ class _SearchScreenState extends State<SearchScreen> {
         ]),
       ),
       ),
+      ]),
     );
   }
 }

@@ -221,4 +221,34 @@ void main() {
     conexionPc.usarPc = false;
     conexionPc.revisarCadaTanto();
   });
+
+  test('QR: lo que muestra la PC se lee bien, y uno ajeno o roto no', () async {
+    final codigo = pc.nuevoCodigo();
+    final link = await pc.linkQr();
+    expect(link, startsWith('musicajbnube://conectar?'));
+    expect(Uri.parse(link).queryParameters['c'], codigo);
+    final hecho = ConexionPc.leerQr('musicajbnube://conectar?id=pc-1&n=PC-Inventada&c=123456&ip=192.168.0.10,10.0.0.7,8.8.8.8&p=47830&v=1');
+    expect(hecho?.codigo, '123456');
+    expect(hecho?.nombre, 'PC-Inventada');
+    expect(hecho?.ips, ['192.168.0.10', '10.0.0.7'], reason: 'una dirección de internet no se usa');
+    expect(ConexionPc.leerQr('https://ejemplo.com'), isNull);
+    expect(ConexionPc.leerQr('musicajbnube://conectar?c=12&ip=192.168.0.10'), isNull);
+    expect(ConexionPc.leerQr('musicajbnube://conectar?c=123456&ip=8.8.8.8'), isNull);
+    expect(ConexionPc.leerQr('seriejb://conectar?c=123456&ip=192.168.0.10'), isNull);
+  });
+
+  test('QR: el celular se conecta solo con lo que lee', () async {
+    pc.nuevoCodigo();
+    final link = (await pc.linkQr()).replaceFirst(RegExp(r'ip=[^&]*'), 'ip=127.0.0.1');
+    conexionPc.miId = 'celular-qr-000001';
+    expect(await conexionPc.conectarConQr(link), isNull);
+    expect(conexionPc.pcId, 'pc-de-prueba-0001');
+    expect(conexionPc.ipsConocidas, contains('127.0.0.1'));
+    expect(pc.aparatos.any((a) => a.id == 'celular-qr-000001'), isTrue);
+    // un código ya usado no vuelve a servir
+    conexionPc.miId = 'celular-qr-000002';
+    expect(await conexionPc.conectarConQr(link), isNotNull);
+    conexionPc.usarPc = false;
+    conexionPc.revisarCadaTanto();
+  });
 }

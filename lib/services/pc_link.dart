@@ -116,6 +116,10 @@ class ConexionPc extends ChangeNotifier {
   /// Celular: la PC conectada.
   String? pcId, pcNombre, pcIp, clave;
 
+  /// Celular: todas las direcciones de la PC (una PC puede tener varias: cable,
+  /// Wi-Fi, adaptadores virtuales). Si la de siempre no responde, se prueban.
+  final ipsConocidas = <String>[];
+
   /// Celular: la biblioteca es la de la PC.
   bool usarPc = false;
 
@@ -170,6 +174,9 @@ class ConexionPc extends ChangeNotifier {
           pcId = j['pcId'] as String?;
           pcNombre = j['pcNombre'] as String?;
           pcIp = j['pcIp'] as String?;
+          ipsConocidas
+            ..clear()
+            ..addAll([for (final x in (j['ips'] as List? ?? const [])) if (x is String) x]);
           clave = j['clave'] as String?;
           usarPc = j['usarPc'] == true;
           ultimaSincro = (j['ultimaSincro'] as num?)?.toInt() ?? 0;
@@ -202,6 +209,7 @@ class ConexionPc extends ChangeNotifier {
           'pcId': pcId,
           'pcNombre': pcNombre,
           'pcIp': pcIp,
+          'ips': ipsConocidas,
           'clave': clave,
           'usarPc': usarPc,
           'ultimaSincro': ultimaSincro,
@@ -313,11 +321,16 @@ class ConexionPc extends ChangeNotifier {
   Future<List<String>> misDirecciones() async {
     try {
       final ifs = await NetworkInterface.list(type: InternetAddressType.IPv4);
-      return [
+      // (sin la de la misma PC ni las automáticas de Windows; primero las de
+      // router común —192.168…—, que son casi siempre las del Wi-Fi de la casa)
+      final out = <String>[
         for (final i in ifs)
           for (final a in i.addresses)
-            if (_privada(a.address)) a.address
+            if (_privada(a.address) && !a.address.startsWith('127.') && !a.address.startsWith('169.254.')) a.address
       ];
+      int peso(String ip) => ip.startsWith('192.168.') ? 0 : (ip.startsWith('10.') ? 1 : 2);
+      out.sort((a, b) => peso(a).compareTo(peso(b)));
+      return out.toSet().toList();
     } catch (_) {
       return const [];
     }
@@ -330,6 +343,58 @@ class ConexionPc extends ChangeNotifier {
     _malos = 0;
     notifyListeners();
     return codigo!;
+  }
+
+  /// Lo que lleva el QR: todo lo que el celular necesita para conectarse solo
+  /// (las direcciones de esta PC, su identificador, su nombre y el código).
+  Future<String> linkQr() async {
+    final ips = await misDirecciones();
+    return Uri(scheme: 'musicajbnube', host: 'conectar', queryParameters: {
+      'id': miId,
+      'n': Platform.localHostname,
+      'c': codigo ?? '',
+      'ip': ips.join(','),
+      'p': '$puertoMusica',
+      'v': '$protocoloPc',
+    }).toString();
+  }
+
+  /// Lee un QR de la PC. null si no es de Música JB Nube.
+  static ({String id, String nombre, String codigo, List<String> ips})? leerQr(String texto) {
+    final u = Uri.tryParse(texto.trim());
+    if (u == null || u.scheme != 'musicajbnube' || u.host != 'conectar') return null;
+    final q = u.queryParameters;
+    final c = q['c'] ?? '';
+    if (!RegExp(r'^\d{6}$').hasMatch(c)) return null;
+    final ips = [for (final x in (q['ip'] ?? '').split(',')) if (_privada(x.trim())) x.trim()];
+    if (ips.isEmpty) return null;
+    return (id: q['id'] ?? '', nombre: q['n'] ?? 'PC', codigo: c, ips: ips);
+  }
+
+  /// Conecta con lo leído del QR: prueba cada dirección de la PC y, con la
+  /// primera que responde, se conecta con el código. null = salió bien.
+  Future<String?> conectarConQr(String texto) async {
+    final d = leerQr(texto);
+    if (d == null) return 'Ese QR no es el de Música JB Nube. Apuntá al que muestra la PC en «Conectar un celular».';
+    PcEncontrada? pc;
+    for (final ip in d.ips) {
+      pc = await probar(ip);
+      if (pc != null && (d.id.isEmpty || pc.id == d.id)) break;
+      pc = null;
+    }
+    // (ninguna respondió directo: se la busca en el Wi-Fi por su identificador)
+    pc ??= (await buscar()).where((p) => p.id == d.id).firstOrNull;
+    if (pc == null) {
+      return 'El celular no llega a la PC. Revisá que los dos estén en el mismo Wi-Fi y que en la PC el Firewall de Windows deje pasar a Música JB Nube (Ajustes → Compartir con el celular → Firewall).';
+    }
+    final r = await emparejar(pc, d.codigo);
+    if (r == null) {
+      ipsConocidas
+        ..clear()
+        ..addAll(d.ips);
+      _guardar();
+    }
+    return r;
   }
 
   void desconectarAparato(String id) {
@@ -591,7 +656,7 @@ class ConexionPc extends ChangeNotifier {
   /// ¿Hay una PC compartiendo en esa dirección? (para escribirla a mano)
   Future<PcEncontrada?> probar(String ip) async {
     try {
-      final j = await _pedir('GET', 'http://${ip.trim()}:$puertoMusica/hola', autenticar: false);
+      final j = await _pedir('GET', 'http://${ip.trim()}:$puertoMusica/hola', autenticar: false, espera: const Duration(seconds: 3));
       if (j is Map && j['app'] == 'musicajbnube') return PcEncontrada('${j['id']}', '${j['nombre'] ?? 'PC'}', ip.trim(), (j['canciones'] as num?)?.toInt() ?? 0);
     } catch (_) {}
     return null;
@@ -609,6 +674,7 @@ class ConexionPc extends ChangeNotifier {
       pcId = '${j['id']}';
       pcNombre = '${j['nombre'] ?? pc.nombre}';
       pcIp = pc.ip;
+      if (!ipsConocidas.contains(pc.ip)) ipsConocidas.insert(0, pc.ip);
       clave = '${j['clave']}';
       usarPc = true;
       ultimaSincro = 0;
@@ -627,6 +693,7 @@ class ConexionPc extends ChangeNotifier {
   /// Olvida la PC (la música vuelve a ser la del celular).
   Future<void> desconectar() async {
     pcId = pcNombre = pcIp = clave = null;
+    ipsConocidas.clear();
     usarPc = false;
     estado = EstadoPc.sinConectar;
     _guardar();
@@ -659,11 +726,8 @@ class ConexionPc extends ChangeNotifier {
         // ¿cambió de dirección? se la busca por su identificador
         estado = EstadoPc.buscando;
         notifyListeners();
-        final pcs = await buscar();
-        final misma = pcs.where((p) => p.id == pcId).firstOrNull;
+        final misma = await _encontrarDeNuevo();
         if (misma == null) rethrow;
-        pcIp = misma.ip;
-        _guardar();
         j = await _traerLista('$base/biblioteca');
       }
       estado = EstadoPc.conectada;
@@ -787,6 +851,29 @@ class ConexionPc extends ChangeNotifier {
     _reintento ??= Timer.periodic(const Duration(seconds: 15), (_) => _probarVuelta());
   }
 
+  /// Vuelve a encontrar LA MISMA PC (por su identificador): primero en la
+  /// dirección de siempre, después en las otras que se conocen (las del QR) y
+  /// por último preguntando en el Wi-Fi. Si cambió de dirección, la recuerda.
+  Future<PcEncontrada?> _encontrarDeNuevo() async {
+    final probadas = <String>{};
+    for (final ip in [if (pcIp != null) pcIp!, ...ipsConocidas]) {
+      if (!probadas.add(ip)) continue;
+      final pc = await probar(ip);
+      if (pc != null && pc.id == pcId) return _recordar(pc);
+    }
+    final pc = (await buscar()).where((p) => p.id == pcId).firstOrNull;
+    return pc == null ? null : _recordar(pc);
+  }
+
+  PcEncontrada _recordar(PcEncontrada pc) {
+    if (pcIp != pc.ip) {
+      pcIp = pc.ip;
+      if (!ipsConocidas.contains(pc.ip)) ipsConocidas.insert(0, pc.ip);
+      _guardar();
+    }
+    return pc;
+  }
+
   /// «Reintentar» del aviso: busca la PC ya mismo.
   Future<void> reintentar() async {
     await _probarVuelta();
@@ -799,13 +886,8 @@ class ConexionPc extends ChangeNotifier {
       _reintento = null;
       return;
     }
-    var pc = pcIp == null ? null : await probar(pcIp!);
-    if (pc == null || pc.id != pcId) {
-      pc = (await buscar()).where((p) => p.id == pcId).firstOrNull;
-      if (pc == null) return;
-      pcIp = pc.ip;
-      _guardar();
-    }
+    final pc = await _encontrarDeNuevo();
+    if (pc == null) return;
     _reintento?.cancel();
     _reintento = null;
     estado = EstadoPc.conectada;
@@ -848,7 +930,7 @@ class ConexionPc extends ChangeNotifier {
     }
   }
 
-  Future<dynamic> _pedir(String metodo, String url, {Object? cuerpo, bool autenticar = true}) async {
+  Future<dynamic> _pedir(String metodo, String url, {Object? cuerpo, bool autenticar = true, Duration espera = const Duration(seconds: 60)}) async {
     final c = HttpClient()..connectionTimeout = const Duration(seconds: 5);
     try {
       final HttpClientRequest q;
@@ -864,8 +946,8 @@ class ConexionPc extends ChangeNotifier {
         q.headers.contentType = ContentType.json;
         q.add(utf8.encode(jsonEncode(cuerpo)));
       }
-      final r = await q.close().timeout(const Duration(seconds: 60));
-      final bytes = await _juntar(r, 200 * 1024 * 1024);
+      final r = await q.close().timeout(espera);
+      final bytes = await _juntar(r, 200 * 1024 * 1024).timeout(espera);
       if (r.statusCode == 401) throw _Rechazo('La PC ya no reconoce este celular. Volvé a conectarlos.');
       if (r.statusCode == 403) throw _Rechazo('La PC solo acepta pedidos desde la red de la casa.');
       return jsonDecode(utf8.decode(bytes));

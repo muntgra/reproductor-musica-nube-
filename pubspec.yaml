@@ -34,6 +34,11 @@ dependencies:
   flutter_svg: ^2.0.10
   url_launcher: any
 
+  # Música JB Nube: conectar el celular con la PC por QR (la PC lo muestra, el
+  # celular lo escanea con la cámara; el código de 6 números queda de respaldo).
+  qr_flutter: ^4.1.0
+  mobile_scanner: ^7.0.0
+
   # Solo PC: ocultar la ventana a la bandeja del sistema y seguir sonando.
   window_manager: any
   tray_manager: any
