@@ -233,7 +233,7 @@ class _IntroViewState extends State<IntroView> with SingleTickerProviderStateMix
               markColor: accent,
               style: TextStyle(fontFamily: 'Inter', fontSize: logo * 0.42, height: 1, fontWeight: FontWeight.w800, letterSpacing: -2, color: _fg)),
           SizedBox(height: logo * 0.08),
-          Text(trf('DE {0}  •  SIN ANUNCIOS  •  SIN INTERNET', [kAuthor.toUpperCase()]),
+          Text(trf('DE {0}  •  TU MÚSICA DE LA PC, EN EL CELULAR', [kAuthor.toUpperCase()]),
               style: TextStyle(fontFamily: 'Inter', fontSize: 13, fontWeight: FontWeight.w700, letterSpacing: 3, color: Color.lerp(_sub, accent, 0.4))),
         ]),
       );
@@ -287,8 +287,8 @@ double _seg(double t, double a, double b) => ((t - a) / (b - a)).clamp(0.0, 1.0)
 bool get _light => !themeCtl.palette.dark;
 Color get _bg => themeCtl.palette.bg;
 Color get _fg => themeCtl.palette.strong;
-Color get _dim => _light ? const Color(0xFFD4D4D8) : const Color(0xFF3F3F46);
-Color get _sub => _light ? const Color(0xFF71717A) : const Color(0xFF71717A);
+Color get _dim => _light ? const Color(0xFFCBD5E1) : const Color(0xFF334155);
+Color get _sub => _light ? const Color(0xFF64748B) : const Color(0xFF64748B);
 
 // ── CELULAR: "PULSO" ─────────────────────────────────────────────────────────
 

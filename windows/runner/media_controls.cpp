@@ -123,6 +123,15 @@ MediaControls::MediaControls(HWND hwnd, flutter::BinaryMessenger* messenger)
           bool ok = false;
           if (auto map = std::get_if<flutter::EncodableMap>(call.arguments())) ok = RecycleFile(StringArg(*map, "path"));
           result->Success(flutter::EncodableValue(ok));
+        } else if (call.method_name() == "despierta") {
+          // Música JB Nube: mientras la PC comparte la música, Windows no la
+          // SUSPENDE (la pantalla sí se puede apagar). ES_SYSTEM_REQUIRED con
+          // ES_CONTINUOUS vale hasta que se lo saque (o se cierre la app); se
+          // pide desde el hilo de la ventana, que vive mientras la app esté abierta.
+          bool on = false;
+          if (auto map = std::get_if<flutter::EncodableMap>(call.arguments())) on = BoolArg(*map, "on");
+          SetThreadExecutionState(on ? (ES_CONTINUOUS | ES_SYSTEM_REQUIRED) : ES_CONTINUOUS);
+          result->Success(flutter::EncodableValue(true));
         } else if (call.method_name() == "pickMusic") {
           // «Agregar música»: ventana de Windows (music_picker.cpp). Devuelve
           // {"folder": ruta} o {"files": [rutas]}, o nada si se canceló.

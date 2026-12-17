@@ -525,7 +525,7 @@ class _Sidebar extends StatelessWidget {
     return Container(
       width: 264,
       decoration: BoxDecoration(
-        color: p.dark ? const Color(0xFF0C0C0E) : const Color(0xFFFFFFFF),
+        color: p.dark ? const Color(0xFF0A101C) : const Color(0xFFFFFFFF),
         border: Border(right: BorderSide(color: p.line)),
       ),
       padding: const EdgeInsets.fromLTRB(16, 18, 16, 14),
@@ -535,12 +535,23 @@ class _Sidebar extends StatelessWidget {
           const SizedBox(width: 12),
           Expanded(
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              AppWordmark(style: TextStyle(fontWeight: FontWeight.w800, fontSize: 18, letterSpacing: -0.4, color: p.strong)),
+              AppWordmark(badge: false, style: TextStyle(fontWeight: FontWeight.w800, fontSize: 18, letterSpacing: -0.4, color: p.strong)),
               const SizedBox(height: 2),
-              Text(kAuthor.toUpperCase(),
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: TextStyle(fontSize: 10, fontWeight: FontWeight.w800, letterSpacing: 1.1, color: p.muted)),
+              // (Nube: «☁ NUBE» delante del autor)
+              Row(children: [
+                Icon(Icons.cloud_rounded, size: 12, color: p.accentInk),
+                const SizedBox(width: 4),
+                Flexible(
+                  child: FittedBox(
+                    fit: BoxFit.scaleDown,
+                    alignment: Alignment.centerLeft,
+                    child: Text.rich(
+                        TextSpan(text: 'NUBE', style: TextStyle(color: p.accentInk), children: [TextSpan(text: '  ·  ${kAuthor.toUpperCase()}', style: TextStyle(color: p.muted))]),
+                        maxLines: 1,
+                        style: const TextStyle(fontSize: 10, fontWeight: FontWeight.w800, letterSpacing: 1.1)),
+                  ),
+                ),
+              ]),
             ]),
           ),
           // Todo lo que es configuración (tema, carpetas, sonido…) vive en el
@@ -651,7 +662,7 @@ class _SearchBox extends StatelessWidget {
                   child: Container(
                     padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
                     decoration: BoxDecoration(
-                        color: p.dark ? const Color(0xFF27272A) : const Color(0xFFE4E4E7),
+                        color: p.dark ? const Color(0xFF1E293B) : const Color(0xFFE2E8F0),
                         borderRadius: BorderRadius.circular(5)),
                     child: Text('Ctrl F',
                         style: TextStyle(fontSize: 10, fontWeight: FontWeight.w800, color: p.muted)),
@@ -2549,7 +2560,7 @@ class _QueuePanel extends StatelessWidget {
     final p = pal(context);
     return Container(
       decoration: BoxDecoration(
-        color: p.dark ? const Color(0xFF0C0C0E) : Colors.white,
+        color: p.dark ? const Color(0xFF0A101C) : Colors.white,
         border: Border(left: BorderSide(color: p.line)),
       ),
       // Mismo diseño que la cola del reproductor grande (queue_view.dart).
@@ -2565,7 +2576,7 @@ class _LyricsPanel extends StatelessWidget {
     final p = pal(context);
     return Container(
       decoration: BoxDecoration(
-        color: p.dark ? const Color(0xFF0C0C0E) : Colors.white,
+        color: p.dark ? const Color(0xFF0A101C) : Colors.white,
         border: Border(left: BorderSide(color: p.line)),
       ),
       child: ValueListenableBuilder<int>(

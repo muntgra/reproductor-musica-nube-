@@ -839,7 +839,7 @@ class _QueueGlass extends StatelessWidget {
         filter: ui.ImageFilter.blur(sigmaX: 24, sigmaY: 24),
         child: Container(
           decoration: BoxDecoration(
-            color: (p.dark ? const Color(0xFF0C0C0E) : Colors.white).withValues(alpha: p.dark ? 0.72 : 0.82),
+            color: (p.dark ? const Color(0xFF0A101C) : Colors.white).withValues(alpha: p.dark ? 0.72 : 0.82),
             borderRadius: BorderRadius.circular(22),
             border: Border.all(color: p.lineStrong),
           ),

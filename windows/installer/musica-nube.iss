@@ -63,6 +63,10 @@ Name: "{autodesktop}\Música JB Nube"; Filename: "{app}\MusicaNube.exe"
 ; archivos quedarían en uso y no se podrían borrar).
 Filename: "{sys}\taskkill.exe"; Parameters: "/IM MusicaNube.exe /F"; Flags: runhidden; RunOnceId: "CerrarMusicaNube"
 
+[Registry]
+; «Abrir con Windows» (lo pone la app al compartir la música): al desinstalar se borra.
+Root: HKCU; Subkey: "Software\Microsoft\Windows\CurrentVersion\Run"; ValueType: none; ValueName: "MusicaNube"; Flags: uninsdeletevalue dontcreatekey
+
 [UninstallDelete]
 Type: filesandordirs; Name: "{app}"
 

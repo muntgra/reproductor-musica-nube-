@@ -22,20 +22,24 @@ class Palette {
   final bool dark;
   const Palette(this.dark);
 
-  Color get bg => dark ? const Color(0xFF09090B) : const Color(0xFFF5F5F7);
-  Color get card => dark ? const Color(0xFF18181B) : const Color(0xFFFFFFFF);
-  Color get cardHover => dark ? const Color(0xFF1F1F22) : const Color(0xFFFAFAFA);
-  Color get input => dark ? const Color(0x0DFFFFFF) : const Color(0xFFF4F4F5);
-  Color get text => dark ? const Color(0xFFEDEDED) : const Color(0xFF171717);
-  Color get strong => dark ? Colors.white : const Color(0xFF09090B);
-  Color get muted => dark ? const Color(0xFFA1A1AA) : const Color(0xFF71717A);
-  Color get faint => dark ? const Color(0xFF71717A) : const Color(0xFFA1A1AA);
-  Color get line => dark ? const Color(0x14FFFFFF) : const Color(0x0D000000);
-  Color get lineStrong => dark ? const Color(0x1AFFFFFF) : const Color(0x1A000000);
-  Color get chip => dark ? const Color(0x0DFFFFFF) : const Color(0xFFF4F4F5);
+  // ESTÉTICA DE MÚSICA JB NUBE: la misma app, pero con tonos de CIELO en vez de
+  // los grises neutros de Música JB — de noche, azul noche; de día, blanco
+  // bruma con un toque celeste; los grises de los textos tiran a pizarra. Así se
+  // nota a simple vista que es «la otra» (la que trae la música de la PC).
+  Color get bg => dark ? const Color(0xFF070B14) : const Color(0xFFEEF3FA);
+  Color get card => dark ? const Color(0xFF111827) : const Color(0xFFFFFFFF);
+  Color get cardHover => dark ? const Color(0xFF172033) : const Color(0xFFF6F9FE);
+  Color get input => dark ? const Color(0x0FDCE8FF) : const Color(0xFFEEF2F8);
+  Color get text => dark ? const Color(0xFFE8EDF5) : const Color(0xFF0F172A);
+  Color get strong => dark ? Colors.white : const Color(0xFF0B1220);
+  Color get muted => dark ? const Color(0xFF94A3B8) : const Color(0xFF64748B);
+  Color get faint => dark ? const Color(0xFF64748B) : const Color(0xFF94A3B8);
+  Color get line => dark ? const Color(0x17DCE8FF) : const Color(0x110F2A5A);
+  Color get lineStrong => dark ? const Color(0x21DCE8FF) : const Color(0x1F0F2A5A);
+  Color get chip => dark ? const Color(0x0FDCE8FF) : const Color(0xFFEEF2F8);
 
   /// Botón principal invertido (negro en claro, blanco en oscuro), como "Nueva Jornada".
-  Color get primary => dark ? Colors.white : const Color(0xFF18181B);
+  Color get primary => dark ? Colors.white : const Color(0xFF0F172A);
   Color get onPrimary => dark ? Colors.black : Colors.white;
 
   /// Acento: azul del logo, o el color de la carátula que suena (ui/accent.dart).

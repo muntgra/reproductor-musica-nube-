@@ -31,6 +31,52 @@ class PanelPc extends StatelessWidget {
       );
 }
 
+/// Celular con la música de la PC: si la PC no responde (se suspendió, se apagó
+/// o se fue del Wi-Fi), una franja arriba lo dice y deja reintentar. Si todo
+/// anda bien no ocupa lugar.
+class AvisoPc extends StatelessWidget {
+  const AvisoPc({super.key});
+  @override
+  Widget build(BuildContext context) => ListenableBuilder(
+        listenable: conexionPc,
+        builder: (context, _) {
+          final c = conexionPc;
+          final mostrar = c.usando && (c.estado == EstadoPc.sinRespuesta || c.estado == EstadoPc.buscando);
+          final p = pal(context);
+          return AnimatedSize(
+            duration: const Duration(milliseconds: 320),
+            curve: Curves.easeOutCubic,
+            child: !mostrar
+                ? const SizedBox(width: double.infinity)
+                : Container(
+                    margin: const EdgeInsets.fromLTRB(14, 4, 14, 6),
+                    padding: const EdgeInsets.fromLTRB(12, 8, 6, 8),
+                    decoration: BoxDecoration(
+                      color: const Color(0xFFDC2626).withValues(alpha: p.dark ? 0.16 : 0.08),
+                      borderRadius: BorderRadius.circular(14),
+                      border: Border.all(color: const Color(0xFFDC2626).withValues(alpha: 0.35)),
+                    ),
+                    child: Row(children: [
+                      Icon(c.estado == EstadoPc.buscando ? Icons.wifi_find_rounded : Icons.cloud_off_rounded, size: 18, color: const Color(0xFFDC2626)),
+                      const SizedBox(width: 10),
+                      Expanded(
+                        child: Text(
+                          c.estado == EstadoPc.buscando ? tr('Buscando la PC en el Wi-Fi…') : tr('La PC no responde (¿se suspendió o se apagó?). Cuando vuelva, la música sigue donde quedó.'),
+                          style: TextStyle(fontSize: 12.5, height: 1.3, fontWeight: FontWeight.w600, color: p.text),
+                        ),
+                      ),
+                      if (c.estado == EstadoPc.sinRespuesta)
+                        TextButton(
+                          onPressed: c.reintentar,
+                          child: Text(tr('Reintentar'), style: TextStyle(color: p.accentInk, fontWeight: FontWeight.w800)),
+                        ),
+                    ]),
+                  ),
+          );
+        },
+      );
+}
+
 // ── PC ─────────────────────────────────────────────────────────────────────
 
 class _EnLaPc extends StatelessWidget {
@@ -58,6 +104,20 @@ class _EnLaPc extends StatelessWidget {
         _Aviso(palette: p, texto: c.error!, malo: true),
       ],
       if (c.compartir) ...[
+        _Interruptor(
+          palette: p,
+          title: tr('Que la PC no se suspenda'),
+          subtitle: tr('Mientras comparte, Windows no se duerme (la pantalla sí se apaga). Si se suspende, el celular deja de escuchar hasta que la PC vuelva.'),
+          value: c.despierta,
+          onChanged: c.cambiarDespierta,
+        ),
+        _Interruptor(
+          palette: p,
+          title: tr('Abrir con Windows'),
+          subtitle: tr('Al prender o reiniciar la PC, la app se abre sola en la bandeja (junto al reloj) y vuelve a compartir. No hace falta abrirla a mano.'),
+          value: c.conWindows,
+          onChanged: c.cambiarConWindows,
+        ),
         const SizedBox(height: 10),
         Wrap(spacing: 8, runSpacing: 8, children: [
           SoftButton(icon: Icons.phonelink_ring_rounded, label: tr('Conectar un celular'), onTap: () => _mostrarCodigo(context)),

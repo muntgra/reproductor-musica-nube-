@@ -912,7 +912,7 @@ class _LibraryPage extends StatelessWidget {
         const SizedBox(height: 22),
         _Rise(
           delay: 300,
-          child: Text(trf('Hoy tenés {0} canciones de {1} artistas, todas en tu dispositivo, sin anuncios y sin Internet.',
+          child: Text(trf('Hoy tenés {0} canciones de {1} artistas, sin anuncios y sin cuentas.',
               [_thousands(s.librarySongs), _thousands(s.libraryArtists)]), style: _body()),
         ),
       ]);

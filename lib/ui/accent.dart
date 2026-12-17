@@ -283,7 +283,7 @@ double contrast(Color a, Color b) {
 /// Variante del color para usar como TEXTO: se aclara (oscuro) u oscurece
 /// (claro) lo justo para tener contraste 4.5:1 con el fondo teñido.
 Color inkFor(Color c, bool dark) {
-  final base = dark ? const Color(0xFF18181B) : const Color(0xFFFFFFFF);
+  final base = dark ? const Color(0xFF111827) : const Color(0xFFFFFFFF);
   final bg = Color.lerp(base, c, 0.12)!;
   final to = dark ? const Color(0xFFFFFFFF) : const Color(0xFF000000);
   for (var t = 0.0; t <= 1.0001; t += 0.05) {

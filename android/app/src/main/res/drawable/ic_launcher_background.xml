@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Fondo del ícono adaptable: mismo degradado zinc-800 -> negro de los logos de los dashboards. -->
+<!-- Fondo del ícono adaptable de Música JB Nube: BLANCO (el de Música JB es negro). -->
 <shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
-    <gradient android:angle="315" android:startColor="#FF2C2C33" android:centerColor="#FF121216" android:endColor="#FF030304"/>
+    <gradient android:angle="315" android:startColor="#FFFFFFFF" android:centerColor="#FFF4F6FA" android:endColor="#FFE4E8F0"/>
 </shape>

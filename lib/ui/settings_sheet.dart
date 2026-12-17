@@ -734,7 +734,7 @@ class SettingsBodyState extends State<SettingsBody> {
                         AppWordmark(style: TextStyle(fontSize: 14, color: p.text, fontWeight: FontWeight.w800)),
                         Text(trf('de {0}', [kAuthor]),
                             style: TextStyle(fontSize: 12, color: p.muted, fontWeight: FontWeight.w600)),
-                        Text(tr('Sin anuncios  •  sin Internet  •  sin cuentas'),
+                        Text(tr('Sin anuncios  •  sin cuentas  •  solo en el Wi-Fi de tu casa'),
                             style: TextStyle(fontSize: 11.5, color: p.faint, fontWeight: FontWeight.w600)),
                         const SizedBox(height: 4),
                         Row(mainAxisSize: MainAxisSize.min, children: [

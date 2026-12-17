@@ -50,10 +50,12 @@
 import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
+import 'dart:isolate';
 import 'dart:math';
 import 'dart:typed_data';
 
 import 'package:flutter/foundation.dart';
+import 'package:flutter/services.dart';
 import 'package:path_provider/path_provider.dart';
 
 import '../core.dart' show library;
@@ -101,6 +103,12 @@ class ConexionPc extends ChangeNotifier {
 
   /// PC: compartir la música (servidor encendido).
   bool compartir = false;
+
+  /// PC: mientras comparte, Windows no se suspende (la pantalla sí se apaga).
+  bool despierta = true;
+
+  /// PC: mientras comparte, la app se abre sola con Windows (en la bandeja).
+  bool conWindows = true;
 
   /// PC: celulares conectados.
   final aparatos = <Aparato>[];
@@ -154,6 +162,8 @@ class ConexionPc extends ChangeNotifier {
         if (j is Map) {
           miId = '${j['miId'] ?? ''}';
           compartir = j['compartir'] == true;
+          despierta = j['despierta'] != false;
+          conWindows = j['conWindows'] != false;
           aparatos
             ..clear()
             ..addAll((j['aparatos'] as List? ?? const []).map(Aparato.leer).whereType<Aparato>());
@@ -186,6 +196,8 @@ class ConexionPc extends ChangeNotifier {
         jsonEncode({
           'miId': miId,
           'compartir': compartir,
+          'despierta': despierta,
+          'conWindows': conWindows,
           'aparatos': [for (final a in aparatos) a.toJson()],
           'pcId': pcId,
           'pcNombre': pcNombre,
@@ -205,6 +217,40 @@ class ConexionPc extends ChangeNotifier {
     if (!esPc) return;
     library.addListener(_bibliotecaCambio);
     if (compartir) await _encender();
+    await _aplicarEnWindows();
+  }
+
+  /// Que la PC NO SE SUSPENDA mientras comparte, y que la app SE ABRA SOLA con
+  /// Windows (oculta, en la bandeja) para que el celular la encuentre aunque la
+  /// PC se haya reiniciado. Las dos cosas se pueden apagar en Ajustes; sin
+  /// compartir, ninguna de las dos queda puesta.
+  Future<void> _aplicarEnWindows() async {
+    if (!Platform.isWindows) return;
+    try {
+      await const MethodChannel('musica/media').invokeMethod('despierta', {'on': compartir && despierta});
+    } catch (_) {}
+    const clave = r'HKCU\Software\Microsoft\Windows\CurrentVersion\Run';
+    try {
+      if (compartir && conWindows) {
+        await Process.run('reg', ['add', clave, '/v', 'MusicaNube', '/t', 'REG_SZ', '/d', '"${Platform.resolvedExecutable}" --bandeja', '/f']);
+      } else {
+        await Process.run('reg', ['delete', clave, '/v', 'MusicaNube', '/f']);
+      }
+    } catch (_) {}
+  }
+
+  Future<void> cambiarDespierta(bool v) async {
+    despierta = v;
+    _guardar();
+    notifyListeners();
+    await _aplicarEnWindows();
+  }
+
+  Future<void> cambiarConWindows(bool v) async {
+    conWindows = v;
+    _guardar();
+    notifyListeners();
+    await _aplicarEnWindows();
   }
 
   void _bibliotecaCambio() {
@@ -225,6 +271,7 @@ class ConexionPc extends ChangeNotifier {
     } else {
       await _apagar();
     }
+    await _aplicarEnWindows();
     notifyListeners();
   }
 
@@ -335,12 +382,27 @@ class ConexionPc extends ChangeNotifier {
         case '/biblioteca':
           if (_revision.isEmpty) _revision = '$_arranque-$_rev';
           if (q.uri.queryParameters['rev'] == _revision) return await json(200, {'rev': _revision, 'sinCambios': true});
-          return await json(200, {
-            'rev': _revision,
-            'protocolo': protocoloPc,
-            'nombre': Platform.localHostname,
-            'tracks': [for (final t in library.allTracks) t.toJson()],
-          }, gzip: true);
+          // RENDIMIENTO: la lista (miles de canciones) se arma y se comprime UNA
+          // vez por versión de la biblioteca, en otro hilo (sin trabar la PC), y
+          // después se reparte tal cual.
+          if (_listaRev != _revision || _lista == null) {
+            final datos = {
+              'rev': _revision,
+              'protocolo': protocoloPc,
+              'nombre': Platform.localHostname,
+              'tracks': [for (final t in library.allTracks) t.toJson()],
+            };
+            final rev = _revision;
+            _lista = await Isolate.run(() => GZipCodec(level: 6).encode(utf8.encode(jsonEncode(datos))));
+            _listaRev = rev;
+          }
+          res.statusCode = 200;
+          res.headers.contentType = ContentType.json;
+          res.headers.set(HttpHeaders.contentEncodingHeader, 'gzip');
+          res.contentLength = _lista!.length;
+          res.add(_lista!);
+          await res.close();
+          return;
         case '/audio':
           final p = q.uri.queryParameters['p'] ?? '';
           if (!library.byPath.containsKey(p)) return await json(404, {'error': 'No está en la biblioteca.'});
@@ -363,6 +425,9 @@ class ConexionPc extends ChangeNotifier {
       } catch (_) {}
     }
   }
+
+  List<int>? _lista;
+  String _listaRev = '';
 
   Set<String>? _tapasConocidas;
   List<Track>? _tapasDe;
@@ -587,9 +652,9 @@ class ConexionPc extends ChangeNotifier {
     error = null;
     notifyListeners();
     try {
-      dynamic j;
+      late _Lista j;
       try {
-        j = await _pedir('GET', '$base/biblioteca?rev=${forzar ? '' : Uri.encodeQueryComponent(_revisionPc)}');
+        j = await _traerLista('$base/biblioteca?rev=${forzar ? '' : Uri.encodeQueryComponent(_revisionPc)}');
       } on _SinRespuesta {
         // ¿cambió de dirección? se la busca por su identificador
         estado = EstadoPc.buscando;
@@ -599,27 +664,24 @@ class ConexionPc extends ChangeNotifier {
         if (misma == null) rethrow;
         pcIp = misma.ip;
         _guardar();
-        j = await _pedir('GET', '$base/biblioteca');
+        j = await _traerLista('$base/biblioteca');
       }
       estado = EstadoPc.conectada;
-      if (j is Map && j['sinCambios'] != true && j['tracks'] is List) {
-        _revisionPc = '${j['rev'] ?? ''}';
-        if (j['nombre'] is String) pcNombre = j['nombre'] as String;
-        final tracks = <Track>[];
-        for (final x in j['tracks'] as List) {
-          try {
-            tracks.add(Track.fromJson(Map<String, dynamic>.from(x as Map)));
-          } catch (_) {}
-        }
+      if (!j.sinCambios) {
+        _revisionPc = j.rev;
+        if (j.nombre != null) pcNombre = j.nombre;
+        final tracks = j.tracks;
         // carátulas: las ya bajadas se usan al toque; las que faltan, después
+        // (cada carátula distinta se revisa UNA vez: un disco comparte la suya)
         final faltan = <String>{};
         final originales = <Track, String>{};
+        final hay = <String, bool>{};
         for (final t in tracks) {
           final c = t.coverPath;
           if (c == null) continue;
           originales[t] = c;
           final local = _tapaLocal(c);
-          if (File(local).existsSync()) {
+          if (hay.putIfAbsent(local, () => File(local).existsSync())) {
             t.coverPath = local;
           } else {
             t.coverPath = null;
@@ -630,7 +692,7 @@ class ConexionPc extends ChangeNotifier {
         ultimaSincro = DateTime.now().millisecondsSinceEpoch;
         _guardar();
         if (faltan.isNotEmpty) await _bajarTapas(faltan, tracks, originales);
-      } else if (j is Map && j['sinCambios'] == true) {
+      } else {
         ultimaSincro = DateTime.now().millisecondsSinceEpoch;
         _guardar();
       }
@@ -640,6 +702,7 @@ class ConexionPc extends ChangeNotifier {
     } catch (_) {
       error = 'La PC no responde. ¿Está prendida, con la app abierta y en el mismo Wi-Fi?';
       estado = EstadoPc.sinRespuesta;
+      _reintento ??= Timer.periodic(const Duration(seconds: 15), (_) => _probarVuelta());
     } finally {
       trayendo = false;
       notifyListeners();
@@ -670,7 +733,7 @@ class ConexionPc extends ChangeNotifier {
         } catch (_) {}
         hechas++;
         tapasFaltan = lista.length - hechas;
-        if (hechas % 60 == 0) _ponerTapas(tracks, originales);
+        if (hechas % 150 == 0) _ponerTapas(tracks, originales);
       }
     }
 
@@ -708,6 +771,50 @@ class ConexionPc extends ChangeNotifier {
     return null;
   }
 
+  // ── cuando la PC deja de responder ───────────────────────────────────────
+  /// Lo avisa el reproductor (player.dart) para dejar lista la canción cortada.
+  Future<void> Function()? alVolver;
+  Timer? _reintento;
+
+  /// No se pudo abrir una canción: la PC se suspendió, se apagó o se fue del
+  /// Wi-Fi. Se avisa y se la vuelve a buscar cada 15 segundos (liviano: solo
+  /// un «hola»); al volver, se retoma solo.
+  void avisarCaida() {
+    if (!usando) return;
+    estado = EstadoPc.sinRespuesta;
+    error = 'La PC no responde (¿se suspendió o se apagó?). Cuando vuelva, la música sigue donde quedó.';
+    notifyListeners();
+    _reintento ??= Timer.periodic(const Duration(seconds: 15), (_) => _probarVuelta());
+  }
+
+  /// «Reintentar» del aviso: busca la PC ya mismo.
+  Future<void> reintentar() async {
+    await _probarVuelta();
+    if (estado == EstadoPc.conectada) await sincronizar();
+  }
+
+  Future<void> _probarVuelta() async {
+    if (!usando) {
+      _reintento?.cancel();
+      _reintento = null;
+      return;
+    }
+    var pc = pcIp == null ? null : await probar(pcIp!);
+    if (pc == null || pc.id != pcId) {
+      pc = (await buscar()).where((p) => p.id == pcId).firstOrNull;
+      if (pc == null) return;
+      pcIp = pc.ip;
+      _guardar();
+    }
+    _reintento?.cancel();
+    _reintento = null;
+    estado = EstadoPc.conectada;
+    error = null;
+    notifyListeners();
+    await alVolver?.call();
+    unawaited(sincronizar());
+  }
+
   /// Revisión automática (al volver a la app y cada 10 minutos).
   void revisarCadaTanto() {
     _cada10?.cancel();
@@ -716,6 +823,31 @@ class ConexionPc extends ChangeNotifier {
   }
 
   // ── pedidos ────────────────────────────────────────────────────────────────
+  /// La lista de la PC: se baja comprimida y se LEE EN OTRO HILO (miles de
+  /// canciones: hecho en el de la pantalla, la trababa un momento).
+  Future<_Lista> _traerLista(String url) async {
+    final c = HttpClient()..connectionTimeout = const Duration(seconds: 5);
+    try {
+      final HttpClientRequest q;
+      try {
+        q = await c.getUrl(Uri.parse(url));
+      } on SocketException {
+        throw _SinRespuesta();
+      } on TimeoutException {
+        throw _SinRespuesta();
+      }
+      cabeceras.forEach(q.headers.set);
+      final r = await q.close().timeout(const Duration(seconds: 60));
+      final bytes = await _juntar(r, 200 * 1024 * 1024);
+      if (r.statusCode == 401) throw _Rechazo('La PC ya no reconoce este celular. Volvé a conectarlos.');
+      if (r.statusCode == 403) throw _Rechazo('La PC solo acepta pedidos desde la red de la casa.');
+      if (r.statusCode != 200) throw _Rechazo('La PC contestó con un error (${r.statusCode}).');
+      return await Isolate.run(() => _Lista.leer(bytes));
+    } finally {
+      c.close();
+    }
+  }
+
   Future<dynamic> _pedir(String metodo, String url, {Object? cuerpo, bool autenticar = true}) async {
     final c = HttpClient()..connectionTimeout = const Duration(seconds: 5);
     try {
@@ -816,6 +948,7 @@ class ConexionPc extends ChangeNotifier {
   @override
   void dispose() {
     _cada10?.cancel();
+    _reintento?.cancel();
     _apagar();
     super.dispose();
   }
@@ -831,3 +964,25 @@ class _Rechazo implements Exception {
 /// La conexión con la PC (una sola en toda la app). Arranca «sin conectar»
 /// (así las pruebas no tocan nada): main.dart la carga del disco.
 final conexionPc = ConexionPc();
+
+/// La respuesta de /biblioteca ya leída (se arma en otro hilo).
+class _Lista {
+  _Lista(this.rev, this.nombre, this.tracks, this.sinCambios);
+  final String rev;
+  final String? nombre;
+  final List<Track> tracks;
+  final bool sinCambios;
+
+  static _Lista leer(List<int> bytes) {
+    final j = jsonDecode(utf8.decode(bytes));
+    if (j is! Map) throw const FormatException('Lista inválida');
+    if (j['sinCambios'] == true) return _Lista('${j['rev'] ?? ''}', null, const [], true);
+    final tracks = <Track>[];
+    for (final x in (j['tracks'] as List? ?? const [])) {
+      try {
+        tracks.add(Track.fromJson(Map<String, dynamic>.from(x as Map)));
+      } catch (_) {}
+    }
+    return _Lista('${j['rev'] ?? ''}', j['nombre'] as String?, tracks, false);
+  }
+}

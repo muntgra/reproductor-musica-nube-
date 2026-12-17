@@ -157,6 +157,7 @@ class _HomeScreenState extends State<HomeScreen> {
                 listenable: library,
                 builder: (context, _) => Column(children: [
                   const _TopBar(),
+                  const AvisoPc(), // (Nube: la PC no responde)
                   if (library.state == LibraryState.needsPermission)
                     const Expanded(child: _PermissionView())
                   else ...[

@@ -1,5 +1,7 @@
 #include "flutter_window.h"
 
+#include <cwchar>
+
 #include <optional>
 
 #include "flutter/generated_plugin_registrant.h"
@@ -29,7 +31,10 @@ bool FlutterWindow::OnCreate() {
   SetChildContent(flutter_controller_->view()->GetNativeWindow());
 
   flutter_controller_->engine()->SetNextFrameCallback([&]() {
-    this->Show();
+    // Música JB Nube: abierta SOLA con Windows («--bandeja», ver
+    // lib/services/pc_link.dart): queda oculta en la bandeja, compartiendo la
+    // música. Abrir el acceso directo la muestra (main.cpp).
+    if (wcsstr(::GetCommandLineW(), L"--bandeja") == nullptr) this->Show();
   });
 
   // Flutter can complete the first frame before the "show window" callback is

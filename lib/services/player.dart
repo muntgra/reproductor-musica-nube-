@@ -314,6 +314,12 @@ class AppAudio extends BaseAudioHandler with QueueHandler, SeekHandler {
 
   void _wire() {
     player.setPlaylistMode(_modeFor(_repeat));
+    // MÚSICA DE LA PC: si la PC se suspende, se apaga o se va del Wi-Fi, la
+    // canción que no se pudo abrir NO hace saltar a la siguiente (y a la
+    // siguiente…): la música se pausa ahí, la app avisa «La PC no responde» y,
+    // cuando la PC vuelve, la canción queda lista en el mismo punto.
+    player.stream.error.listen((_) => _errorDeLaPc());
+    conexionPc.alVolver = _volvioLaPc;
 
     player.stream.playlist.listen((pl) {
       // Avisos intermedios mientras se reordena por el aleatorio: no valen.
@@ -683,6 +689,37 @@ class AppAudio extends BaseAudioHandler with QueueHandler, SeekHandler {
     }
     if (play && !settings.mixWithOthers) _session?.setActive(true);
     _broadcast();
+  }
+
+  // ── MÚSICA DE LA PC: cuando la PC deja de responder ──────────────────────
+  bool _pcCaida = false;
+  int _caidaEn = 0;
+  Duration _caidaPos = Duration.zero;
+
+  void _errorDeLaPc() {
+    if (!conexionPc.usando || _order.isEmpty) return;
+    if (_pcCaida) {
+      player.pause();
+      return;
+    }
+    _pcCaida = true;
+    _caidaEn = _index.clamp(0, _order.length - 1);
+    _caidaPos = player.state.position;
+    player.pause();
+    conexionPc.avisarCaida();
+    // (el motor pasa solo a la siguiente: se lo vuelve a la que se cortó)
+    Future<void>.delayed(const Duration(milliseconds: 250), () async {
+      if (!_pcCaida || _caidaEn >= _order.length) return;
+      await _open(_order, _caidaEn, play: false, seekTo: _caidaPos);
+    });
+  }
+
+  /// La PC volvió: la canción que se cortó queda lista (en pausa) en el mismo punto.
+  Future<void> _volvioLaPc() async {
+    if (!_pcCaida) return;
+    _pcCaida = false;
+    if (_order.isEmpty || _caidaEn >= _order.length) return;
+    await _open(_order, _caidaEn, play: false, seekTo: _caidaPos);
   }
 
   /// Vuelve a armar los botones del panel de música del sistema (p. ej. al
