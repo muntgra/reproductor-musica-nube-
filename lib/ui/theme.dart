@@ -22,24 +22,25 @@ class Palette {
   final bool dark;
   const Palette(this.dark);
 
-  // ESTÉTICA DE MÚSICA JB NUBE: la misma app, pero con tonos de CIELO en vez de
-  // los grises neutros de Música JB — de noche, azul noche; de día, blanco
-  // bruma con un toque celeste; los grises de los textos tiran a pizarra. Así se
-  // nota a simple vista que es «la otra» (la que trae la música de la PC).
-  Color get bg => dark ? const Color(0xFF070B14) : const Color(0xFFEEF3FA);
-  Color get card => dark ? const Color(0xFF111827) : const Color(0xFFFFFFFF);
-  Color get cardHover => dark ? const Color(0xFF172033) : const Color(0xFFF6F9FE);
-  Color get input => dark ? const Color(0x0FDCE8FF) : const Color(0xFFEEF2F8);
-  Color get text => dark ? const Color(0xFFE8EDF5) : const Color(0xFF0F172A);
-  Color get strong => dark ? Colors.white : const Color(0xFF0B1220);
-  Color get muted => dark ? const Color(0xFF94A3B8) : const Color(0xFF64748B);
-  Color get faint => dark ? const Color(0xFF64748B) : const Color(0xFF94A3B8);
-  Color get line => dark ? const Color(0x17DCE8FF) : const Color(0x110F2A5A);
-  Color get lineStrong => dark ? const Color(0x21DCE8FF) : const Color(0x1F0F2A5A);
-  Color get chip => dark ? const Color(0x0FDCE8FF) : const Color(0xFFEEF2F8);
+  // ESTÉTICA DE MÚSICA JB NUBE (rediseño dic 2026, con las capturas de Apple
+  // Music que pasó Javier como guía): blanco puro, grises de iOS para lo
+  // secundario, líneas finitas («hairline») y el ROJO como acento. Los valores
+  // oscuros quedan por si se vuelve a habilitar el tema oscuro
+  // (ThemeController.temaCambiable).
+  Color get bg => dark ? const Color(0xFF000000) : const Color(0xFFFFFFFF);
+  Color get card => dark ? const Color(0xFF1C1C1E) : const Color(0xFFFFFFFF);
+  Color get cardHover => dark ? const Color(0xFF2C2C2E) : const Color(0xFFF2F2F7);
+  Color get input => dark ? const Color(0xFF1C1C1E) : const Color(0xFFEFEFF0);
+  Color get text => dark ? const Color(0xFFF2F2F7) : const Color(0xFF1C1C1E);
+  Color get strong => dark ? Colors.white : const Color(0xFF000000);
+  Color get muted => dark ? const Color(0xFF98989F) : const Color(0xFF8A8A8E);
+  Color get faint => dark ? const Color(0xFF636366) : const Color(0xFFB4B4B9);
+  Color get line => dark ? const Color(0x33545458) : const Color(0x1F3C3C43);
+  Color get lineStrong => dark ? const Color(0x4D545458) : const Color(0x2E3C3C43);
+  Color get chip => dark ? const Color(0xFF1C1C1E) : const Color(0xFFF2F2F7);
 
   /// Botón principal invertido (negro en claro, blanco en oscuro), como "Nueva Jornada".
-  Color get primary => dark ? Colors.white : const Color(0xFF0F172A);
+  Color get primary => dark ? Colors.white : const Color(0xFF000000);
   Color get onPrimary => dark ? Colors.black : Colors.white;
 
   /// Acento: azul del logo, o el color de la carátula que suena (ui/accent.dart).
@@ -68,7 +69,16 @@ class ThemeController extends ChangeNotifier {
   bool get isDark => _isDark;
   Palette get palette => Palette(_isDark);
 
+  /// CAMBIAR ENTRE CLARO Y OSCURO (dic 2026, Javier: «desactivalo»).
+  /// Con true, la app tiene tema Automático (claro de día, oscuro de noche),
+  /// Claro u Oscuro, y el botón «Tema» de Ajustes los recorre (ver [cycle]).
+  /// Con false (lo actual): la app es SIEMPRE CLARA —la estética de Música JB
+  /// Nube está pensada en claro, como Apple Music— y el botón «Tema» no se
+  /// muestra. Para volver a habilitarlo alcanza con poner true acá.
+  static const temaCambiable = false;
+
   bool _computeDark() {
+    if (!temaCambiable) return false;
     if (_mode == 'auto') {
       final h = DateTime.now().hour;
       return h >= 19 || h < 7;

@@ -53,6 +53,8 @@ List<(IconData, String)> get _mainTabs => [
   (Icons.home_rounded, tr('Inicio')),
   (Icons.library_music_rounded, tr('Librería')),
   (Icons.queue_music_rounded, tr('Playlists')),
+  // (Nube, estilo Apple Music: el buscador pasó de arriba a una pestaña de abajo)
+  (Icons.search_rounded, tr('Buscar')),
 ];
 
 class _HomeScreenState extends State<HomeScreen> {
@@ -111,11 +113,18 @@ class _HomeScreenState extends State<HomeScreen> {
     if (page >= 1 && page <= 5) settings.libraryTab = page - 1;
   }
 
-  void _goMain(int i) => _go(switch (i) {
-        0 => 0,
-        2 => 6,
-        _ => 1 + settings.libraryTab.clamp(0, _libTabs.length - 1),
-      });
+  void _goMain(int i) {
+    // «Buscar»: abre el buscador (como antes la barra de arriba)
+    if (i == 3) {
+      Navigator.of(context).push(fadeRoute(const SearchScreen()));
+      return;
+    }
+    _go(switch (i) {
+      0 => 0,
+      2 => 6,
+      _ => 1 + settings.libraryTab.clamp(0, _libTabs.length - 1),
+    });
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -232,40 +241,18 @@ class _TopBar extends StatelessWidget {
       child: MaxWidth(
         width: 1100,
         child: Row(children: [
-          // El logo siempre a la vista (toma el color de lo que suena);
-          // tocarlo abre los ajustes.
-          AppLogo(size: 42, onTap: () => openSettings(context)),
+          // El logo siempre a la vista (arriba de todo, como pidió Javier);
+          // tocarlo abre los ajustes. Al lado, el nombre de la app.
+          AppLogo(size: 38, onTap: () => openSettings(context)),
           const SizedBox(width: 10),
           Expanded(
-            child: Material(
-              color: p.dark ? const Color(0x99172033) : const Color(0xCCFFFFFF),
-              shape: StadiumBorder(side: BorderSide(color: p.lineStrong)),
-              child: InkWell(
-                customBorder: const StadiumBorder(),
-                onTap: () => Navigator.of(context).push(fadeRoute(const SearchScreen())),
-                child: SizedBox(
-                  height: 46,
-                  child: Row(children: [
-                    const SizedBox(width: 16),
-                    Icon(Icons.search_rounded, size: 21, color: p.muted),
-                    const SizedBox(width: 10),
-                    Expanded(
-                      child: Text(tr('Buscar en tu música'),
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: TextStyle(fontSize: 14.5, color: p.muted, fontWeight: FontWeight.w600)),
-                    ),
-                  ]),
-                ),
-              ),
-            ),
+            child: AppWordmark(style: TextStyle(fontSize: 17, fontWeight: FontWeight.w800, letterSpacing: -0.4, color: p.strong)),
           ),
-          const SizedBox(width: 2),
           // (Nube: la PC conectada, con su punto de estado)
           EstadoNube(compacto: true, onTap: () => openSettings(context)),
           IconButton(
             tooltip: tr('Ajustes'),
-            icon: Icon(Icons.settings_rounded, size: 25, color: p.text),
+            icon: Icon(Icons.account_circle_outlined, size: 28, color: Palette.accent),
             onPressed: () => openSettings(context),
           ),
         ]),
@@ -283,18 +270,16 @@ class _BottomNav extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final p = pal(context);
-    // (Nube: las pestañas flotan abajo en una barra de vidrio redondeada)
-    return Padding(
-      padding: EdgeInsets.fromLTRB(12, 4, 12, 10 + MediaQuery.paddingOf(context).bottom),
-      child: Container(
-      decoration: vidrio(p, radio: 26, fuerte: true),
+    // (Nube, estilo Apple Music: barra de pestañas clarita pegada abajo, con línea finita arriba)
+    return Container(
+      decoration: barraApple(p, arriba: true),
+      padding: EdgeInsets.only(bottom: MediaQuery.paddingOf(context).bottom),
       child: SizedBox(
-        height: 64,
+        height: 56,
         child: Row(children: [
           for (var i = 0; i < _mainTabs.length; i++)
             Expanded(child: _NavItem(icon: _mainTabs[i].$1, label: _mainTabs[i].$2, selected: i == index, onTap: () => onTap(i))),
         ]),
-      ),
       ),
     );
   }
@@ -315,30 +300,16 @@ class _NavItem extends StatelessWidget {
       highlightColor: Colors.transparent,
       child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
         // Píldora de color detrás del ícono de la pestaña activa.
-        AnimatedContainer(
-          duration: kAnim,
-          curve: kAnimCurve,
-          width: selected ? 60 : 44,
-          height: 32,
-          // (Nube: la pestaña elegida brilla con el color de lo que suena)
-          decoration: BoxDecoration(
-            gradient: selected
-                ? LinearGradient(colors: [Palette.accent.withValues(alpha: p.dark ? 0.32 : 0.22), Palette.accent.withValues(alpha: p.dark ? 0.12 : 0.08)])
-                : null,
-            borderRadius: BorderRadius.circular(999),
-            boxShadow: selected ? [BoxShadow(color: Palette.accent.withValues(alpha: 0.25), blurRadius: 14, spreadRadius: -4)] : null,
-          ),
-          alignment: Alignment.center,
-          child: NavIcon(icon: icon, active: selected, size: 24, color: selected ? p.accentInk : p.faint),
-        ),
-        const SizedBox(height: 4),
+        // (Nube, estilo Apple Music: sin píldora; la pestaña elegida, en rojo)
+        NavIcon(icon: icon, active: selected, size: 26, color: selected ? Palette.accent : const Color(0xFF9A9A9F)),
+        const SizedBox(height: 3),
         AnimatedDefaultTextStyle(
           duration: kAnimFast,
           style: TextStyle(
               fontFamily: 'Inter',
-              fontSize: 11.5,
-              fontWeight: selected ? FontWeight.w800 : FontWeight.w600,
-              color: selected ? p.accentInk : p.faint),
+              fontSize: 10.5,
+              fontWeight: FontWeight.w600,
+              color: selected ? Palette.accent : const Color(0xFF9A9A9F)),
           child: Text(label),
         ),
       ]),
@@ -423,10 +394,10 @@ class _LibStrip extends StatelessWidget {
     final style = TextStyle(
         fontFamily: 'Inter',
         fontSize: 14,
-        fontWeight: FontWeight.w800,
+        fontWeight: FontWeight.w700,
         letterSpacing: 0,
         height: 1.15,
-        color: p.onAccent,
+        color: const Color(0xFF000000),
         decoration: TextDecoration.none);
     // Respeta la letra grande del celular, pero con un tope para que las
     // cinco secciones siempre entren en la tira.
@@ -457,8 +428,9 @@ class _LibStrip extends StatelessWidget {
                 // pantalla ni el texto a los bordes de la píldora.
                 child: Padding(
                   padding: const EdgeInsets.fromLTRB(16, 6, 16, 8),
+                  // (Nube, estilo iOS: control segmentado gris)
                   child: Container(
-                    decoration: vidrio(p, radio: 999, fuerte: true, sombra: false),
+                    decoration: BoxDecoration(color: const Color(0xFFEEEEF0), borderRadius: BorderRadius.circular(12)),
                     padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 5),
                     child: Row(children: [
                       for (var i = 0; i < _libTabs.length; i++) ...[
@@ -487,15 +459,16 @@ class _LibStrip extends StatelessWidget {
                                     // Margen interno: ícono y nombre lejos del borde
                                     // de la píldora (11 cerrada = círculo de 44).
                                     padding: EdgeInsets.symmetric(horizontal: 11 + 5 * open),
+                                    // (estilo iOS: la elegida, blanca con sombra suave)
                                     decoration: BoxDecoration(
-                                      color: Color.lerp(Colors.transparent, Palette.accent, open),
-                                      borderRadius: BorderRadius.circular(999),
+                                      color: Color.lerp(Colors.transparent, Colors.white, open),
+                                      borderRadius: BorderRadius.circular(9),
                                       boxShadow: open > 0.5
                                           ? [
                                               BoxShadow(
-                                                  color: Palette.accent.withValues(alpha: 0.35 * open),
-                                                  blurRadius: 10,
-                                                  offset: const Offset(0, 3))
+                                                  color: Colors.black.withValues(alpha: 0.12 * open),
+                                                  blurRadius: 6,
+                                                  offset: const Offset(0, 2))
                                             ]
                                           : const [],
                                     ),
@@ -504,7 +477,7 @@ class _LibStrip extends StatelessWidget {
                                         icon: _libTabs[i].$1,
                                         active: i == sel && vis > 0.5,
                                         size: 22,
-                                        color: Color.lerp(p.muted, p.onAccent, open)!,
+                                        color: Color.lerp(p.muted, Palette.accent, open)!,
                                       ),
                                       if (open > 0.02) ...[
                                         SizedBox(width: 8 * open),
@@ -1660,20 +1633,16 @@ class MiniPlayer extends StatelessWidget {
   static String _subtitle(Track t) => (t.album.trim().isEmpty || t.albumFromFolder) ? t.artist : t.album;
 
   Widget _bar(BuildContext context, Track t, Palette p) {
-        // (Nube: la barrita del reproductor es una tarjeta de vidrio que flota, con brillo del color de lo que suena)
+        // (Nube, estilo Apple Music: barrita clara pegada a las pestañas, con línea finita arriba)
         return Container(
-          margin: EdgeInsets.fromLTRB(12, 6, 12, 6 + MediaQuery.paddingOf(context).bottom),
-          clipBehavior: Clip.antiAlias,
-          decoration: vidrio(p, radio: 20, fuerte: true).copyWith(boxShadow: [
-            BoxShadow(color: Colors.black.withValues(alpha: p.dark ? 0.4 : 0.10), blurRadius: 24, offset: const Offset(0, 8)),
-            BoxShadow(color: Palette.accent.withValues(alpha: p.dark ? 0.25 : 0.18), blurRadius: 30, spreadRadius: -10),
-          ]),
+          decoration: barraApple(p, arriba: true, fondo: p.dark ? const Color(0xF22C2C2E) : const Color(0xF5F4F4F6)),
+          padding: EdgeInsets.only(bottom: MediaQuery.paddingOf(context).bottom),
           child: MaxWidth(
             width: 1100,
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
-                // Barra de progreso fina en el borde superior.
+                // Barra de progreso fina en el borde superior (finita y del rojo de la app).
                 StreamBuilder<Duration>(
                   stream: audio.uiPosition,
                   builder: (context, snap) {
@@ -1682,10 +1651,10 @@ class MiniPlayer extends StatelessWidget {
                     final v = dur.inMilliseconds == 0 ? 0.0 : pos.inMilliseconds / dur.inMilliseconds;
                     return LinearProgressIndicator(
                       value: v.clamp(0.0, 1.0),
-                      minHeight: 2.5,
+                      minHeight: 1.5,
                       color: Palette.accent,
                       // Riel tenue: se entiende que es el avance de la canción.
-                      backgroundColor: p.line,
+                      backgroundColor: Colors.transparent,
                     );
                   },
                 ),
@@ -1698,12 +1667,12 @@ class MiniPlayer extends StatelessWidget {
                       // conviven en la misma pantalla y compartirían etiqueta.
                       DecoratedBox(
                         decoration: BoxDecoration(
-                          borderRadius: BorderRadius.circular(10),
-                          boxShadow: const [BoxShadow(color: Color(0x33000000), blurRadius: 8, offset: Offset(0, 2))],
+                          borderRadius: BorderRadius.circular(6),
+                          boxShadow: const [BoxShadow(color: Color(0x26000000), blurRadius: 6, offset: Offset(0, 2))],
                         ),
                         child: onOpen != null
-                            ? CoverArt(path: t.coverPath, seed: t.coverSeed, size: 48, radius: 10)
-                            : Hero(tag: 'cover', child: CoverArt(path: t.coverPath, seed: t.coverSeed, size: 48, radius: 10)),
+                            ? CoverArt(path: t.coverPath, seed: t.coverSeed, size: 46, radius: 6)
+                            : Hero(tag: 'cover', child: CoverArt(path: t.coverPath, seed: t.coverSeed, size: 46, radius: 6)),
                       ),
                       const SizedBox(width: 12),
                       // Título (se desliza si es largo) y, abajo, el ÁLBUM (si
@@ -1714,7 +1683,7 @@ class MiniPlayer extends StatelessWidget {
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
                             MarqueeText(t.title,
-                                style: TextStyle(fontWeight: FontWeight.w700, fontSize: 15, color: p.strong, height: 1.25)),
+                                style: TextStyle(fontWeight: FontWeight.w500, fontSize: 15, color: p.strong, height: 1.25)),
                             const SizedBox(height: 2),
                             MarqueeText(_subtitle(t),
                                 style: TextStyle(fontSize: 12.5, color: p.muted, fontWeight: FontWeight.w600, height: 1.25)),
@@ -1726,13 +1695,8 @@ class MiniPlayer extends StatelessWidget {
                       // Anterior: con la canción ya empezada (más de 3 s) vuelve
                       // al principio; tocado de nuevo enseguida, va a la anterior
                       // (player.dart → skipToPrevious).
-                      _MiniButton(
-                        icon: Icons.skip_previous_rounded,
-                        size: 28,
-                        color: p.text,
-                        tooltip: tr('Anterior (otra vez: la canción anterior)'),
-                        onTap: audio.skipToPrevious,
-                      ),
+                      // (estilo Apple Music: solo reproducir y siguiente; «anterior»
+                      // queda deslizando la barrita y en el reproductor grande)
                       StreamBuilder<bool>(
                         stream: audio.player.stream.playing,
                         builder: (context, snap) {
@@ -1740,15 +1704,15 @@ class MiniPlayer extends StatelessWidget {
                           return Tooltip(
                             message: playing ? tr('Pausa') : tr('Reproducir'),
                             child: Material(
-                              color: p.strong,
+                              color: Colors.transparent,
                               shape: const CircleBorder(),
                               child: InkWell(
                                 customBorder: const CircleBorder(),
                                 onTap: audio.playPause,
                                 child: SizedBox(
-                                  width: 42,
-                                  height: 42,
-                                  child: Center(child: PlayPauseIcon(playing: playing, size: 22, color: p.bg)),
+                                  width: 44,
+                                  height: 44,
+                                  child: Center(child: PlayPauseIcon(playing: playing, size: 28, color: p.strong)),
                                 ),
                               ),
                             ),
@@ -1756,9 +1720,9 @@ class MiniPlayer extends StatelessWidget {
                         },
                       ),
                       _MiniButton(
-                        icon: Icons.skip_next_rounded,
-                        size: 28,
-                        color: p.text,
+                        icon: Icons.fast_forward_rounded,
+                        size: 30,
+                        color: p.strong,
                         tooltip: tr('Siguiente'),
                         onTap: audio.skipToNext,
                       ),

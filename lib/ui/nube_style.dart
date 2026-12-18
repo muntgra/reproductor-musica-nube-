@@ -33,9 +33,15 @@ const _turquesa = Color(0xFF22D3EE);
 class CieloFondo extends StatelessWidget {
   const CieloFondo({super.key});
 
+  /// CIELO DE FONDO (primera estética de Nube). Con el rediseño tipo Apple Music
+  /// (dic 2026) el fondo es blanco liso: queda apagado. Con true vuelve el cielo
+  /// con luces y nubes (todo el código sigue acá).
+  static const activo = false;
+
   @override
   Widget build(BuildContext context) {
     final p = pal(context);
+    if (!activo) return ColoredBox(color: p.bg);
     return ListenableBuilder(
       listenable: accentCtl,
       builder: (context, _) => TweenAnimationBuilder<Color?>(
@@ -92,7 +98,24 @@ class _PintorCielo extends CustomPainter {
   bool shouldRepaint(_PintorCielo o) => o.dark != dark || o.base != base || o.acento != acento;
 }
 
-/// Superficie de vidrio sobre el cielo (paneles que flotan).
+/// BARRAS «DE VIDRIO» al estilo Apple Music (rediseño dic 2026): casi blancas,
+/// apenas translúcidas, con una línea finita del lado indicado. Las usan la barra
+/// de pestañas, la barrita del reproductor, la barra lateral y la barra del
+/// reproductor de la PC.
+BoxDecoration barraApple(Palette p, {bool arriba = false, bool abajo = false, bool derecha = false, bool izquierda = false, Color? fondo}) {
+  final l = BorderSide(color: p.lineStrong, width: 0.6);
+  return BoxDecoration(
+    color: fondo ?? (p.dark ? const Color(0xF21C1C1E) : const Color(0xF5F9F9F9)),
+    border: Border(
+      top: arriba ? l : BorderSide.none,
+      bottom: abajo ? l : BorderSide.none,
+      right: derecha ? l : BorderSide.none,
+      left: izquierda ? l : BorderSide.none,
+    ),
+  );
+}
+
+/// Superficie de vidrio sobre el cielo (paneles que flotan; primera estética de Nube).
 BoxDecoration vidrio(Palette p, {double radio = 22, bool sombra = true, bool fuerte = false}) => BoxDecoration(
       borderRadius: BorderRadius.circular(radio),
       gradient: LinearGradient(
@@ -202,9 +225,9 @@ class EstadoNube extends StatelessWidget {
               child: Container(
                 padding: const EdgeInsets.fromLTRB(12, 10, 12, 10),
                 decoration: BoxDecoration(
-                  borderRadius: BorderRadius.circular(16),
-                  gradient: LinearGradient(colors: [p.accentSoft, p.accentSoft.withValues(alpha: 0)]),
-                  border: Border.all(color: Palette.accent.withValues(alpha: 0.22)),
+                  borderRadius: BorderRadius.circular(12),
+                  color: p.dark ? const Color(0xFF2C2C2E) : Colors.white,
+                  border: Border.all(color: p.line),
                 ),
                 child: Row(children: [
                   icono,

@@ -355,16 +355,18 @@ class _Greeting extends StatelessWidget {
         Expanded(
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
             // Fecha chiquita arriba del saludo (como en Apple Music).
+            // (Nube, estilo Apple Music: título grande «Escuchar ahora», y el
+            // saludo con la cantidad de música abajo, en gris)
             Text(_today(),
-                style: TextStyle(fontSize: 12, fontWeight: FontWeight.w800, letterSpacing: 1.2, color: p.accentInk)),
+                style: TextStyle(fontSize: 12, fontWeight: FontWeight.w700, letterSpacing: 1.0, color: p.muted)),
             const SizedBox(height: 2),
-            MarqueeText(hi,
+            MarqueeText(tr('Escuchar ahora'),
                 style: TextStyle(
-                    fontSize: wide ? 34 : 26, fontWeight: FontWeight.w800, letterSpacing: -0.8, color: p.strong)),
+                    fontSize: 34, fontWeight: FontWeight.w800, letterSpacing: -1.0, height: 1.15, color: p.strong)),
             const SizedBox(height: 3),
             MarqueeText(
-              trf('{0} {1}  ·  {2} álbumes  ·  {3} artistas', [n, n == 1 ? tr('canción') : tr('canciones'), library.albums.length, library.artists.length]),
-              style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: p.muted),
+              trf('{0}  ·  {1} {2}  ·  {3} álbumes', [hi, n, n == 1 ? tr('canción') : tr('canciones'), library.albums.length]),
+              style: TextStyle(fontSize: 13.5, fontWeight: FontWeight.w500, color: p.muted),
             ),
           ]),
         ),
@@ -417,9 +419,14 @@ class GradientTile extends StatefulWidget {
     required this.child,
     required this.onTap,
     this.icon,
-    this.radius = 22,
+    this.radius = 12,
+    this.marca,
   });
   final List<Color> colors;
+
+  /// (Nube, estilo Apple Music) palabra GIGANTE y translúcida de fondo,
+  /// como «Hits» o «Chill» en las tarjetas de estaciones.
+  final String? marca;
   final Widget child;
   final VoidCallback onTap;
 
@@ -461,12 +468,32 @@ class _GradientTileState extends State<GradientTile> {
               ),
               boxShadow: [
                 BoxShadow(
-                    color: widget.colors.last.withValues(alpha: 0.35), blurRadius: 18, offset: const Offset(0, 8)),
+                    color: Colors.black.withValues(alpha: 0.08), blurRadius: 10, offset: const Offset(0, 4)),
               ],
             ),
             child: Stack(children: [
-              // Ondas suaves de fondo (textura).
-              Positioned.fill(child: CustomPaint(painter: _WavesPainter())),
+              if (widget.marca != null)
+                Positioned.fill(
+                  child: LayoutBuilder(
+                    builder: (context, box) => Align(
+                      alignment: const Alignment(-1.1, 1.25),
+                      child: Text(
+                        widget.marca!,
+                        maxLines: 1,
+                        softWrap: false,
+                        overflow: TextOverflow.visible,
+                        style: TextStyle(
+                          fontFamily: 'Inter',
+                          fontSize: box.maxHeight * 0.62,
+                          height: 1,
+                          fontWeight: FontWeight.w900,
+                          letterSpacing: -box.maxHeight * 0.03,
+                          color: Colors.white.withValues(alpha: 0.22),
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
               if (widget.icon != null)
                 Positioned(
                   right: -6,
@@ -504,20 +531,15 @@ class _WavesPainter extends CustomPainter {
 /// Colores de las tarjetas: saturados y con buen contraste para texto blanco,
 /// en tema claro y oscuro.
 class TileColors {
-  static const shuffle = [Color(0xFF0E7490), Color(0xFF14B8A6)];
-  static const favorites = [Color(0xFF1D4ED8), Color(0xFF38BDF8)];
-  static const recentlyAdded = [Color(0xFF6D28D9), Color(0xFFA855F7)];
-  static const recent = [Color(0xFF0F766E), Color(0xFF22D3EE)];
-  static const mostPlayed = [Color(0xFF9D174D), Color(0xFFF472B6)];
+  // (Nube, estilo Apple Music: colores planos y alegres, como «Hits» y «Chill»)
+  static const shuffle = [Color(0xFF6EDCCF), Color(0xFF3FC6B6)];
+  static const favorites = [Color(0xFFFF6F86), Color(0xFFF2385A)];
+  static const recentlyAdded = [Color(0xFFB18CFF), Color(0xFF8E62F5)];
+  static const recent = [Color(0xFF6CC4FF), Color(0xFF3DA5F0)];
+  static const mostPlayed = [Color(0xFFFFA25F), Color(0xFFF07D2E)];
 
-  /// Mezcla del día: sigue al color de la app (acento), del vivo al profundo.
-  static List<Color> mix() {
-    final h = HSLColor.fromColor(accentCtl.color);
-    return [
-      h.withSaturation((h.saturation * 1.05).clamp(0.45, 0.9)).withLightness(0.52).toColor(),
-      h.withHue((h.hue + 38) % 360).withSaturation(0.7).withLightness(0.36).toColor(),
-    ];
-  }
+  /// Mezcla del día: amarillo «Hits».
+  static List<Color> mix() => const [Color(0xFFF8CF46), Color(0xFFEDB61C)];
 }
 
 const _white = TextStyle(color: Colors.white, fontWeight: FontWeight.w800, letterSpacing: -0.3);
@@ -544,6 +566,7 @@ class _Hero extends StatelessWidget {
               Expanded(
                 child: GradientTile(
                   colors: TileColors.shuffle,
+                  marca: tr('Mezcla'),
                   onTap: () {
                     if (library.tracks.isNotEmpty) {
                       audio.playTracks(library.tracks, Random().nextInt(library.tracks.length), shuffle: true);
@@ -556,7 +579,7 @@ class _Hero extends StatelessWidget {
               Expanded(
                 child: GradientTile(
                   colors: TileColors.favorites,
-                  icon: Icons.favorite_rounded,
+                  marca: tr('Amor'),
                   onTap: () => openTrackList(context,
                       kind: tr('FAVORITAS'),
                       title: tr('Favoritas'),
@@ -616,6 +639,7 @@ class MixCard extends StatelessWidget {
     final c = wide ? 74.0 : 58.0;
     return GradientTile(
       colors: TileColors.mix(),
+      marca: tr('Hoy'),
       onTap: () => openDailyMix(context),
       child: Padding(
         padding: EdgeInsets.all(wide ? 20 : 14),
@@ -702,23 +726,27 @@ class _Row extends StatelessWidget {
       child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
         Padding(
           padding: EdgeInsets.fromLTRB(pad, 0, pad - 8, 10),
+          // (Nube, estilo Apple Music: «Título ›» en negrita; tocarlo abre todo)
           child: Row(crossAxisAlignment: CrossAxisAlignment.end, children: [
             Expanded(
               child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                MarqueeText(title,
-                    style: TextStyle(fontSize: 21, fontWeight: FontWeight.w800, letterSpacing: -0.5, color: p.strong)),
+                GestureDetector(
+                  behavior: HitTestBehavior.opaque,
+                  onTap: onSeeAll,
+                  child: Row(mainAxisSize: MainAxisSize.min, children: [
+                    Flexible(
+                      child: Text(title,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: TextStyle(fontSize: 22, fontWeight: FontWeight.w800, letterSpacing: -0.5, color: p.strong)),
+                    ),
+                    if (onSeeAll != null) Icon(Icons.chevron_right_rounded, size: 26, color: p.faint),
+                  ]),
+                ),
                 if (subtitle != null)
-                  MarqueeText(subtitle!, style: TextStyle(fontSize: 12, color: p.muted, fontWeight: FontWeight.w500)),
+                  MarqueeText(subtitle!, style: TextStyle(fontSize: 13, color: p.muted, fontWeight: FontWeight.w500)),
               ]),
             ),
-            if (onSeeAll != null)
-              TextButton(
-                onPressed: onSeeAll,
-                child: Row(mainAxisSize: MainAxisSize.min, children: [
-                  Text(tr('Ver todo'), style: TextStyle(color: p.muted, fontWeight: FontWeight.w700)),
-                  Icon(Icons.chevron_right_rounded, size: 20, color: p.muted),
-                ]),
-              ),
           ]),
         ),
         SizedBox(

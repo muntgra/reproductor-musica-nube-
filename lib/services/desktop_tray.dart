@@ -29,6 +29,7 @@ import 'package:window_manager/legacy.dart';
 
 import '../i18n.dart';
 import '../core.dart';
+import 'pc_link.dart';
 import '../ui/theme.dart';
 
 class DesktopTray with WindowListener, TrayListener {
@@ -134,7 +135,9 @@ class DesktopTray with WindowListener, TrayListener {
 
   @override
   void onWindowClose() async {
-    if (!_ready || !settings.closeToTray) {
+    // (compartiendo la música con el celular, la X NUNCA cierra: el celular se
+    // quedaría sin música; para salir: clic derecho en el ícono → Salir)
+    if (!_ready || (!settings.closeToTray && !conexionPc.compartiendo)) {
       await quit();
       return;
     }
@@ -143,15 +146,11 @@ class DesktopTray with WindowListener, TrayListener {
       await windowManager.hide();
       return;
     }
+    // La primera vez se explica dónde quedó (un solo botón: ya no se ofrece
+    // «Cerrar del todo» acá, que dejaba la X cerrando la app para siempre).
     if (!settings.trayExplained) {
-      final ok = await _explain();
-      if (ok == null) return; // cerró el cartel sin elegir: no hacer nada
       settings.trayExplained = true;
-      if (ok == false) {
-        settings.closeToTray = false;
-        await quit();
-        return;
-      }
+      await _explain();
     }
     _restoreMaximized = await windowManager.isMaximized();
     await windowManager.hide();
@@ -172,20 +171,16 @@ class DesktopTray with WindowListener, TrayListener {
         content: ConstrainedBox(
           constraints: const BoxConstraints(maxWidth: 460),
           child: Text(
-            trf('Al cerrar la ventana, {0} queda funcionando en la bandeja del sistema (los íconos chiquitos junto al reloj, a veces dentro de la flechita ^).\n\n• Clic en el ícono: vuelve a abrir la ventana.\n• Clic derecho: pausa, siguiente, anterior o Salir.\n\nEsto se puede cambiar cuando quieras en Ajustes.', [kAppName]),
+            trf('Al cerrar la ventana, {0} queda funcionando en la bandeja del sistema (los íconos chiquitos junto al reloj, a veces dentro de la flechita ^): sigue sonando y sigue compartiendo la música con el celular.\n\n• Clic en el ícono: vuelve a abrir la ventana.\n• Clic derecho: pausa, siguiente, anterior o Salir (para cerrarla del todo).', [kAppName]),
             style: TextStyle(color: p.text, height: 1.5, fontWeight: FontWeight.w500),
           ),
         ),
         actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(c, false),
-            child: Text(tr('Cerrar del todo'), style: TextStyle(color: p.muted, fontWeight: FontWeight.w700)),
-          ),
           FilledButton(
             autofocus: true,
             style: FilledButton.styleFrom(backgroundColor: Palette.accent, foregroundColor: p.onAccent),
             onPressed: () => Navigator.pop(c, true),
-            child: Text(tr('Entendido, que siga sonando'), style: TextStyle(fontWeight: FontWeight.w700)),
+            child: Text(tr('Entendido'), style: TextStyle(fontWeight: FontWeight.w700)),
           ),
         ],
       ),

@@ -447,12 +447,12 @@ class _DesktopShellState extends State<DesktopShell> {
               AnimatedContainer(
                 duration: const Duration(milliseconds: 300),
                 curve: kAnimCurve,
-                width: desktopNav.panel == SidePanel.none ? 0 : 392,
+                width: desktopNav.panel == SidePanel.none ? 0 : 380,
                 child: ClipRect(
                   child: OverflowBox(
                     alignment: Alignment.centerLeft,
-                    minWidth: 392,
-                    maxWidth: 392,
+                    minWidth: 380,
+                    maxWidth: 380,
                     child: AnimatedSwitcher(
                       duration: kAnim,
                       transitionBuilder: fadeScaleTransition,
@@ -495,35 +495,31 @@ class _Sidebar extends StatelessWidget {
             cursor: SystemMouseCursors.click,
             child: AnimatedContainer(
               duration: const Duration(milliseconds: 140),
-              margin: const EdgeInsets.symmetric(vertical: 2),
-              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+              margin: const EdgeInsets.symmetric(vertical: 1),
+              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
               decoration: BoxDecoration(
-                // (Nube: la sección elegida, con un degradé del color de lo que suena y un leve brillo)
-                color: inSection ? null : (hover ? p.chip : Colors.transparent),
-                gradient: inSection
-                    ? LinearGradient(colors: [Palette.accent.withValues(alpha: p.dark ? 0.30 : 0.20), Palette.accent.withValues(alpha: p.dark ? 0.08 : 0.05)])
-                    : null,
-                boxShadow: inSection ? [BoxShadow(color: Palette.accent.withValues(alpha: 0.18), blurRadius: 16, spreadRadius: -6)] : null,
-                borderRadius: BorderRadius.circular(12),
-                border: Border.all(color: inSection ? Palette.accent.withValues(alpha: 0.25) : Colors.transparent),
+                // (Nube, estilo Apple Music: la sección elegida, con fondo gris; los íconos, siempre rojos)
+                color: inSection ? (p.dark ? const Color(0xFF3A3A3C) : const Color(0xFFE3E3E8)) : (hover ? (p.dark ? const Color(0xFF2C2C2E) : const Color(0xFFEBEBEF)) : Colors.transparent),
+                borderRadius: BorderRadius.circular(8),
+                border: Border.all(color: Colors.transparent),
               ),
               child: Row(children: [
-                NavIcon(icon: icon, active: inSection, hover: hover, size: 20, color: inSection ? p.accentInk : p.muted),
+                NavIcon(icon: icon, active: inSection, hover: hover, size: 20, color: Palette.accent),
                 const SizedBox(width: 12),
                 Expanded(
                   child: Text(label,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: TextStyle(
-                          fontWeight: sel || inSection ? FontWeight.w700 : FontWeight.w600,
+                          fontWeight: sel || inSection ? FontWeight.w600 : FontWeight.w500,
                           fontSize: 14,
-                          color: inSection ? p.accentInk : p.text)),
+                          color: p.strong)),
                 ),
                 Text(hover && keyHint.isNotEmpty ? keyHint : (count < 0 ? '' : '$count'),
                     style: TextStyle(
                         fontSize: 12,
                         fontWeight: FontWeight.w700,
-                        color: inSection ? p.accentInk : p.faint,
+                        color: p.faint,
                         fontFeatures: const [FontFeature.tabularFigures()])),
               ]),
             ),
@@ -532,11 +528,10 @@ class _Sidebar extends StatelessWidget {
       );
     }
 
-    // (Nube: la barra lateral es un panel de vidrio que flota sobre el cielo)
+    // (Nube, estilo Apple Music: barra lateral gris clarito, pegada al borde, con una línea finita)
     return Container(
       width: 264,
-      margin: const EdgeInsets.fromLTRB(12, 12, 0, 12),
-      decoration: vidrio(p, radio: 24),
+      decoration: barraApple(p, derecha: true, fondo: p.dark ? const Color(0xFF161618) : const Color(0xFFF5F5F7)),
       padding: const EdgeInsets.fromLTRB(16, 18, 16, 14),
       child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
         Row(children: [
@@ -1540,11 +1535,7 @@ class _TableHeader extends StatelessWidget {
       height: 40,
       padding: const EdgeInsets.symmetric(horizontal: 20),
       // (Nube: encabezado fijo de vidrio, se lee sobre el cielo y tapa las filas que pasan abajo)
-      decoration: BoxDecoration(
-        color: p.dark ? const Color(0xF20E1526) : const Color(0xF2F5F8FD),
-        borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: p.line),
-      ),
+      decoration: BoxDecoration(color: p.bg, border: Border(bottom: BorderSide(color: p.line))),
       child: Row(children: [
         SizedBox(width: _wNum, child: Center(child: Text('#', style: labelStyle(p)))),
         const SizedBox(width: 8),
@@ -2286,14 +2277,10 @@ class _PlayerBar extends StatelessWidget {
           onVerticalDragEnd: (d) {
             if (t != null && (d.primaryVelocity ?? 0) < -250) openNowPlaying(context);
           },
-          // (Nube: la barra del reproductor flota abajo, de vidrio, con un brillo del color de lo que suena)
+          // (Nube, estilo Apple Music: barra del reproductor clarita, pegada abajo, con una línea finita)
           child: Container(
-          height: 92,
-          margin: const EdgeInsets.fromLTRB(12, 10, 12, 12),
-          decoration: vidrio(p, radio: 26, fuerte: true).copyWith(boxShadow: [
-            BoxShadow(color: Colors.black.withValues(alpha: p.dark ? 0.45 : 0.10), blurRadius: 30, offset: const Offset(0, 10)),
-            BoxShadow(color: Palette.accent.withValues(alpha: t == null ? 0 : (p.dark ? 0.22 : 0.16)), blurRadius: 40, spreadRadius: -12),
-          ]),
+          height: 88,
+          decoration: barraApple(p, arriba: true),
           padding: const EdgeInsets.symmetric(horizontal: 20),
           child: Row(children: [
             // ── Izquierda: lo que suena
@@ -2576,9 +2563,7 @@ class _QueuePanel extends StatelessWidget {
   Widget build(BuildContext context) {
     final p = pal(context);
     return Container(
-      margin: const EdgeInsets.fromLTRB(0, 12, 12, 0),
-      clipBehavior: Clip.antiAlias,
-      decoration: vidrio(p, radio: 24, fuerte: true),
+      decoration: barraApple(p, izquierda: true, fondo: p.bg),
       // Mismo diseño que la cola del reproductor grande (queue_view.dart).
       child: QueueView(onClose: desktopNav.toggleQueue, closeTooltip: tr('Cerrar  (Ctrl+Q)')),
     );
@@ -2591,9 +2576,7 @@ class _LyricsPanel extends StatelessWidget {
   Widget build(BuildContext context) {
     final p = pal(context);
     return Container(
-      margin: const EdgeInsets.fromLTRB(0, 12, 12, 0),
-      clipBehavior: Clip.antiAlias,
-      decoration: vidrio(p, radio: 24, fuerte: true),
+      decoration: barraApple(p, izquierda: true, fondo: p.bg),
       child: ValueListenableBuilder<int>(
         valueListenable: audio.changes,
         builder: (context, _, __) {

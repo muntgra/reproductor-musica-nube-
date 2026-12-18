@@ -185,7 +185,8 @@ class SettingsQuickRow extends StatelessWidget {
         createListAndFill(context);
       }),
       // Tema: cada toque pasa a Automático → Claro → Oscuro. El ícono gira y
-      // el nombre cambia con fundido.
+      // el nombre cambia con fundido. (Desactivado: ThemeController.temaCambiable)
+      if (ThemeController.temaCambiable)
       ListenableBuilder(
         listenable: themeCtl,
         builder: (_, __) => _Quick(

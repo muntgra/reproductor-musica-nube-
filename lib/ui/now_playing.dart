@@ -89,7 +89,8 @@ class _NowPlayingScreenState extends State<NowPlayingScreen> {
 
   @override
   Widget build(BuildContext context) {
-    var screen = _screen(context);
+    // (el contenido se arma DEBAJO de PaletaForzada, para que tome la paleta oscura)
+    Widget screen = PaletaForzada(paleta: const Palette(true), child: Builder(builder: _screen));
     // Con la cola abierta, Esc / Atrás (teclado, mouse) cierran primero la cola
     // y recién después el reproductor.
     screen = PopScope(
@@ -99,6 +100,8 @@ class _NowPlayingScreenState extends State<NowPlayingScreen> {
       },
       child: screen,
     );
+    // (Nube, estilo Apple Music: el reproductor grande es OSCURO, con letras
+    // blancas sobre el color de la carátula: ver PaletaForzada arriba)
     if (_embedded) return screen;
     // Modo ruta (PC): arrastrar con el mouse hacia abajo lo cierra, igual que
     // con el dedo en el celular. Si no se baja lo suficiente, vuelve a su lugar.
@@ -125,7 +128,7 @@ class _NowPlayingScreenState extends State<NowPlayingScreen> {
   Widget _screen(BuildContext context) {
     final p = pal(context);
     return Scaffold(
-      backgroundColor: p.bg,
+      backgroundColor: Colors.transparent,
       body: SafeArea(
         child: ValueListenableBuilder<int>(
           valueListenable: audio.changes,
@@ -491,7 +494,7 @@ class _ArtworkState extends State<_Artwork> with SingleTickerProviderStateMixin 
       decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(24),
         boxShadow: [
-          BoxShadow(color: Palette.accent.withValues(alpha: p.dark ? 0.22 : 0.18), blurRadius: 60, spreadRadius: 2),
+          BoxShadow(color: Colors.black.withValues(alpha: 0.35), blurRadius: 40, offset: const Offset(0, 18)),
           BoxShadow(color: Colors.black.withValues(alpha: p.dark ? 0.55 : 0.2), blurRadius: 28, offset: const Offset(0, 14)),
         ],
       ),
@@ -861,25 +864,29 @@ class _Backdrop extends StatelessWidget {
     final path = track.coverPath;
     // RENDIMIENTO: el desenfoque es caro; en su propia capa se calcula una vez
     // y no en cada cuadro en que cambia algo del reproductor (barra, título).
+    // (Nube, estilo Apple Music: fondo del color de la carátula, oscurecido, con
+    // la carátula muy desenfocada encima y un velo para que se lea el blanco)
+    final c = HSLColor.fromColor(accentCtl.colorCaratula.value);
+    final base = c.withLightness(c.lightness.clamp(0.22, 0.34)).withSaturation(c.saturation.clamp(0.0, 0.55)).toColor();
     return RepaintBoundary(child: AnimatedSwitcher(
       duration: const Duration(milliseconds: 600),
-      child: Stack(key: ValueKey(path ?? track.coverSeed), fit: StackFit.expand, children: [
-        ColoredBox(color: p.bg),
+      child: Stack(key: ValueKey('${path ?? track.coverSeed}|${base.toARGB32()}'), fit: StackFit.expand, children: [
+        ColoredBox(color: base),
         if (path != null)
           ImageFiltered(
             imageFilter: ui.ImageFilter.blur(sigmaX: 70, sigmaY: 70, tileMode: TileMode.decal),
             child: Opacity(
-              opacity: p.dark ? 0.55 : 0.45,
+              opacity: 0.42,
               child: Image.file(File(path), fit: BoxFit.cover, cacheWidth: 200, gaplessPlayback: true,
                   errorBuilder: (_, __, ___) => const SizedBox()),
             ),
           ),
         DecoratedBox(
           decoration: BoxDecoration(
-            gradient: RadialGradient(
-              center: const Alignment(-0.4, -0.3),
-              radius: 1.2,
-              colors: [Palette.accent.withValues(alpha: p.dark ? 0.20 : 0.14), p.bg.withValues(alpha: p.dark ? 0.55 : 0.5)],
+            gradient: LinearGradient(
+              begin: Alignment.topCenter,
+              end: Alignment.bottomCenter,
+              colors: [Colors.black.withValues(alpha: 0.05), Colors.black.withValues(alpha: 0.35)],
             ),
           ),
         ),

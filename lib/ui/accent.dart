@@ -23,7 +23,10 @@ import 'package:flutter/material.dart';
 
 import '../services/settings.dart';
 
-const defaultAccent = Color(0xFF3B82F6);
+/// Acento de Música JB Nube: el ROJO de Apple Music (la app ya no toma el color
+/// de la carátula de fábrica; se puede prender en Ajustes). El LOGO sigue azul
+/// (ver kAzulLogo en widgets.dart).
+const defaultAccent = Color(0xFFFA2D48);
 
 class AccentController extends ChangeNotifier {
   AccentController(this._settings) : _enabled = _settings.dynamicAccent;
@@ -39,6 +42,10 @@ class AccentController extends ChangeNotifier {
 
   Color get color => _color;
   bool get enabled => _enabled;
+
+  /// El color de la carátula que suena, SIEMPRE (aunque la app use su rojo fijo):
+  /// lo usa el reproductor grande para su fondo, como Apple Music.
+  final colorCaratula = ValueNotifier<Color>(const Color(0xFF3A3A3C));
 
   set enabled(bool v) {
     _enabled = v;
@@ -73,13 +80,16 @@ class AccentController extends ChangeNotifier {
     _lastFallback = fallback;
     final req = ++_request;
     Color next = defaultAccent;
-    if (_enabled && coverPath != null) {
-      next = _cache[coverPath] ?? await _extract(coverPath) ?? fallback ?? defaultAccent;
-      _cache[coverPath] = next;
-    } else if (_enabled && fallback != null) {
-      next = fallback;
+    Color? deLaTapa;
+    if (coverPath != null) {
+      deLaTapa = _cache[coverPath] ?? await _extract(coverPath) ?? fallback;
+      if (deLaTapa != null) _cache[coverPath] = deLaTapa;
+    } else {
+      deLaTapa = fallback;
     }
+    if (_enabled && deLaTapa != null) next = deLaTapa;
     if (req != _request) return; // llegó otra canción mientras se calculaba
+    if (deLaTapa != null) colorCaratula.value = deLaTapa;
     _animateTo(next);
   }
 

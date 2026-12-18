@@ -245,7 +245,7 @@ class _IntroViewState extends State<IntroView> with SingleTickerProviderStateMix
 
   @override
   Widget build(BuildContext context) {
-    final accent = accentCtl.color;
+    const accent = kAzulLogo; // (Nube: la intro con el azul del logo)
     _buildPieces(accent, context);
     return GestureDetector(
       behavior: HitTestBehavior.opaque,
