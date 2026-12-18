@@ -26,6 +26,7 @@
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
+import 'esquinas.dart';
 
 enum SectionGlyph { note, disc, mic, guitar, folder, heart, clock, flame, sparkle, list, home, library }
 
@@ -207,7 +208,7 @@ class GlyphPainter extends CustomPainter {
     c.rotate(sway);
     c.translate(-12, -21);
     // Cápsula con rejilla
-    final head = RRect.fromLTRBR(8.6, 2, 15.4, 13.2, const Radius.circular(3.4));
+    final head = RRect.fromLTRBR(8.6, 2, 15.4, 13.2, const Radius.circular(kRedondeo ? (3.4) : 0));
     c.saveLayer(const Rect.fromLTWH(0, 0, 24, 24), Paint());
     c.drawRRect(head, f);
     final grill = Paint()
@@ -242,8 +243,8 @@ class GlyphPainter extends CustomPainter {
       Path()..addOval(Rect.fromCircle(center: const Offset(12, 16.8), radius: 5.9)),
       Path()..addOval(Rect.fromCircle(center: const Offset(12, 11), radius: 4.4)),
     );
-    final neck = Path()..addRRect(RRect.fromLTRBR(10.8, 1.6, 13.2, 10, const Radius.circular(0.9)));
-    final headstock = Path()..addRRect(RRect.fromLTRBR(10.2, 0.6, 13.8, 3.4, const Radius.circular(1)));
+    final neck = Path()..addRRect(RRect.fromLTRBR(10.8, 1.6, 13.2, 10, const Radius.circular(kRedondeo ? (0.9) : 0)));
+    final headstock = Path()..addRRect(RRect.fromLTRBR(10.2, 0.6, 13.8, 3.4, const Radius.circular(kRedondeo ? (1) : 0)));
     var g = Path.combine(PathOperation.union, body, neck);
     g = Path.combine(PathOperation.union, g, headstock);
     g = Path.combine(PathOperation.difference, g, Path()..addOval(Rect.fromCircle(center: const Offset(12, 14.6), radius: 1.8)));
@@ -461,7 +462,7 @@ class GlyphPainter extends CustomPainter {
     final hole = Paint()
       ..blendMode = BlendMode.dstOut
       ..color = const Color(0xFF000000);
-    c.drawRRect(RRect.fromLTRBR(10, 14.5, 14, 21.5, const Radius.circular(1.6)), hole);
+    c.drawRRect(RRect.fromLTRBR(10, 14.5, 14, 21.5, const Radius.circular(kRedondeo ? (1.6) : 0)), hole);
     final light = math.sin(_seg(0.3, 1) * math.pi);
     c.drawCircle(const Offset(12, 10.6), 1.5, hole..color = Color.fromRGBO(0, 0, 0, 0.9 - 0.6 * light));
     c.restore();
@@ -479,12 +480,12 @@ class GlyphPainter extends CustomPainter {
   void _library(Canvas c, Paint f, Paint s) {
     // Dos lomos rectos y uno inclinado que se endereza y vuelve a apoyarse.
     final lean = 0.32 * (1 - 0.9 * math.sin(_seg(0.05, 0.85) * math.pi));
-    c.drawRRect(RRect.fromLTRBR(3, 4, 7, 20, const Radius.circular(1.4)), f);
-    c.drawRRect(RRect.fromLTRBR(8.6, 6, 12.6, 20, const Radius.circular(1.4)), f);
+    c.drawRRect(RRect.fromLTRBR(3, 4, 7, 20, const Radius.circular(kRedondeo ? (1.4) : 0)), f);
+    c.drawRRect(RRect.fromLTRBR(8.6, 6, 12.6, 20, const Radius.circular(kRedondeo ? (1.4) : 0)), f);
     c.save();
     c.translate(14.2, 20);
     c.rotate(lean);
-    c.drawRRect(RRect.fromLTRBR(0, -15, 4.2, 0, const Radius.circular(1.4)), f);
+    c.drawRRect(RRect.fromLTRBR(0, -15, 4.2, 0, const Radius.circular(kRedondeo ? (1.4) : 0)), f);
     c.restore();
     // Estante
     c.drawLine(const Offset(2, 21.2), const Offset(22, 21.2), s..strokeWidth = 1.8);

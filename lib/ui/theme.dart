@@ -17,6 +17,7 @@ import '../i18n.dart';
 import '../core.dart';
 import '../services/settings.dart';
 import 'accent.dart';
+import 'esquinas.dart';
 
 class Palette {
   final bool dark;
@@ -171,19 +172,19 @@ class ThemeController extends ChangeNotifier {
       bottomSheetTheme: BottomSheetThemeData(
         backgroundColor: p.card,
         surfaceTintColor: Colors.transparent,
-        shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(24))),
+        shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(kRedondeo ? (24) : 0))),
       ),
       snackBarTheme: SnackBarThemeData(
         backgroundColor: p.primary,
         contentTextStyle: TextStyle(color: p.onPrimary, fontFamily: 'Inter', fontWeight: FontWeight.w600),
         behavior: SnackBarBehavior.floating,
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(kRedondeo ? (12) : 0)),
       ),
       popupMenuTheme: PopupMenuThemeData(
         color: p.card,
         surfaceTintColor: Colors.transparent,
         shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(14), side: BorderSide(color: p.lineStrong)),
+            borderRadius: BorderRadius.circular(kRedondeo ? (14) : 0), side: BorderSide(color: p.lineStrong)),
         textStyle: TextStyle(color: p.text, fontFamily: 'Inter', fontWeight: FontWeight.w500),
       ),
       textSelectionTheme: TextSelectionThemeData(cursorColor: Palette.accent),
@@ -196,6 +197,32 @@ class ThemeController extends ChangeNotifier {
     super.dispose();
   }
 }
+
+// ═══════════════════════════════════════════════════════════════════════════
+//  REDISEÑO «METRO» (Música JB Nube)
+// ═══════════════════════════════════════════════════════════════════════════
+// Inspirado en Windows Phone (mosaicos macizos pegados, títulos grandes y
+// finitos en minúscula) y en la limpieza de Apple Music (fondo blanco).
+// El color de los bloques sale del ACENTO, que sigue a la carátula que suena:
+// cuando cambia la canción, cambia el color de toda la interfaz.
+
+/// Color de acento llevado a un tono profundo para usarlo de FONDO de bloques
+/// y mosaicos con letras blancas encima (siempre se lee). [desplazar] aclara
+/// (+) u oscurece (−) para tener variantes del mismo color entre mosaicos.
+Color metroBloque(Color c, {double desplazar = 0}) {
+  final h = HSLColor.fromColor(c);
+  final l = (h.lightness.clamp(0.36, 0.50) + desplazar).clamp(0.16, 0.62);
+  final sat = h.saturation < 0.08 ? h.saturation : h.saturation.clamp(0.45, 1.0);
+  return h.withLightness(l).withSaturation(sat).toColor();
+}
+
+/// Título grande y finito, estilo Windows Phone («escuchar ahora»).
+TextStyle metroTitulo(Palette p, {double size = 46}) => TextStyle(
+    fontSize: size, fontWeight: FontWeight.w200, letterSpacing: -size * 0.025, height: 1.05, color: p.strong);
+
+/// Subtítulo de sección en minúscula y liviano («librería», «agregadas recientemente»).
+TextStyle metroEtiqueta(Palette p, {double size = 19}) =>
+    TextStyle(fontSize: size, fontWeight: FontWeight.w300, letterSpacing: -0.2, color: p.muted);
 
 /// Estilo de etiqueta de sección (".form-label" de los dashboards).
 TextStyle labelStyle(Palette p) => TextStyle(

@@ -29,6 +29,7 @@ import 'widgets.dart';
 import 'year_summary_view.dart';
 import '../services/pc_link.dart';
 import 'pc_view.dart';
+import 'esquinas.dart';
 
 /// Página del proyecto (repositorio en GitHub, con las versiones para bajar).
 const kProjectUrl = 'https://github.com/muntgra/reproductor-musica-nube-';
@@ -121,7 +122,7 @@ class SettingsDrawer extends StatelessWidget {
       backgroundColor: p.bg,
       surfaceTintColor: Colors.transparent,
       shape: RoundedRectangleBorder(
-        borderRadius: const BorderRadius.horizontal(left: Radius.circular(22)),
+        borderRadius: const BorderRadius.horizontal(left: Radius.circular(kRedondeo ? (22) : 0)),
         side: BorderSide(color: p.lineStrong),
       ),
       child: SafeArea(
@@ -224,9 +225,9 @@ class _Quick extends StatelessWidget {
         padding: const EdgeInsets.symmetric(horizontal: 4),
         child: Material(
           color: p.card,
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14), side: BorderSide(color: p.line)),
+          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(kRedondeo ? (14) : 0), side: BorderSide(color: p.line)),
           child: InkWell(
-            borderRadius: BorderRadius.circular(14),
+            borderRadius: BorderRadius.circular(kRedondeo ? (14) : 0),
             onTap: onTap,
             child: Tooltip(
               message: tooltip ?? label,
@@ -287,7 +288,7 @@ void showSettingsDialog(BuildContext context) {
     builder: (ctx) => Dialog(
       backgroundColor: p.card,
       surfaceTintColor: Colors.transparent,
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20), side: BorderSide(color: p.lineStrong)),
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(kRedondeo ? (20) : 0), side: BorderSide(color: p.lineStrong)),
       child: ConstrainedBox(
         constraints: const BoxConstraints(maxWidth: 560),
         child: const Padding(padding: EdgeInsets.only(top: 24), child: SettingsBody()),
@@ -499,7 +500,7 @@ class SettingsBodyState extends State<SettingsBody> {
                     selectedColor: Palette.accent,
                     backgroundColor: p.chip,
                     side: BorderSide(color: settings.language == k ? Colors.transparent : p.lineStrong),
-                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(999)),
+                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(kRedondeo ? (999) : 0)),
                     onSelected: (_) {
                       if (settings.language == k) return;
                       setState(() => settings.language = k);
@@ -580,7 +581,7 @@ class SettingsBodyState extends State<SettingsBody> {
                 ListenableBuilder(
                   listenable: library,
                   builder: (_, __) => Container(
-                  decoration: BoxDecoration(color: p.input, borderRadius: BorderRadius.circular(14), border: Border.all(color: p.line)),
+                  decoration: BoxDecoration(color: p.input, borderRadius: BorderRadius.circular(kRedondeo ? (14) : 0), border: Border.all(color: p.line)),
                   child: Column(children: [
                     for (final (i, s) in [
                       for (final f in roots) (f, false),
@@ -627,7 +628,7 @@ class SettingsBodyState extends State<SettingsBody> {
                       ? Container(
                           margin: const EdgeInsets.only(top: 12),
                           padding: const EdgeInsets.all(12),
-                          decoration: BoxDecoration(color: p.accentSoft, borderRadius: BorderRadius.circular(12)),
+                          decoration: BoxDecoration(color: p.accentSoft, borderRadius: BorderRadius.circular(kRedondeo ? (12) : 0)),
                           child: Row(children: [
                             Expanded(
                               child: Text(
@@ -725,7 +726,7 @@ class SettingsBodyState extends State<SettingsBody> {
                 child: Material(
                   color: Colors.transparent,
                   child: InkWell(
-                    borderRadius: BorderRadius.circular(16),
+                    borderRadius: BorderRadius.circular(kRedondeo ? (16) : 0),
                     onTap: () => openLink(context, kProjectUrl),
                     child: Padding(
                       padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 8),
@@ -772,7 +773,7 @@ class _Card extends StatelessWidget {
       padding: const EdgeInsets.fromLTRB(16, 14, 16, 14),
       decoration: BoxDecoration(
         color: p.card,
-        borderRadius: BorderRadius.circular(18),
+        borderRadius: BorderRadius.circular(kRedondeo ? (18) : 0),
         border: Border.all(color: p.line),
       ),
       child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
@@ -809,7 +810,7 @@ class _Stat extends StatelessWidget {
       child: Container(
         margin: const EdgeInsets.symmetric(horizontal: 3),
         padding: const EdgeInsets.symmetric(vertical: 10),
-        decoration: BoxDecoration(color: p.chip, borderRadius: BorderRadius.circular(12)),
+        decoration: BoxDecoration(color: p.chip, borderRadius: BorderRadius.circular(kRedondeo ? (12) : 0)),
         child: Column(children: [
           FittedBox(
             child: Text('$value',
@@ -845,7 +846,7 @@ class _SourceRow extends StatelessWidget {
         Container(
           width: 32,
           height: 32,
-          decoration: BoxDecoration(color: p.accentSoft, borderRadius: BorderRadius.circular(9)),
+          decoration: BoxDecoration(color: p.accentSoft, borderRadius: BorderRadius.circular(kRedondeo ? (9) : 0)),
           child: Icon(file ? Icons.music_note_rounded : Icons.folder_rounded, size: 18, color: p.accentInk),
         ),
         const SizedBox(width: 12),
@@ -1018,7 +1019,7 @@ class _NotifStatusState extends State<_NotifStatus> {
       padding: const EdgeInsets.fromLTRB(12, 10, 6, 10),
       decoration: BoxDecoration(
         color: on ? p.chip : p.accentSoft,
-        borderRadius: BorderRadius.circular(12),
+        borderRadius: BorderRadius.circular(kRedondeo ? (12) : 0),
       ),
       child: Row(children: [
         Icon(on ? Icons.notifications_active_rounded : Icons.notifications_off_rounded,

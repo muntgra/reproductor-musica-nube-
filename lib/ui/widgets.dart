@@ -23,6 +23,7 @@ import 'actions.dart';
 import 'goto.dart';
 import 'section_icons.dart';
 import 'theme.dart';
+import 'esquinas.dart';
 
 /// Paleta actual. Llama a Theme.of para que el widget se redibuje cuando cambia
 /// el tema o el color de acento (cada cambio genera un ThemeData nuevo).
@@ -194,7 +195,7 @@ class CoverArt extends StatelessWidget {
                 color: p.dark ? const Color(0xFF475569) : const Color(0xFF94A3B8)),
           );
     return ClipRRect(
-      borderRadius: BorderRadius.circular(radius),
+      borderRadius: BorderRadius.circular(kRedondeo ? (radius) : 0),
       child: SizedBox(
         width: size,
         height: size,
@@ -429,7 +430,7 @@ class _PlayingBarsState extends State<PlayingBars> with SingleTickerProviderStat
                   height: widget.playing
                       ? 4 + 10 * (0.5 + 0.5 * _wave((_c.value + ph) % 1.0))
                       : 5,
-                  decoration: BoxDecoration(color: color, borderRadius: BorderRadius.circular(2)),
+                  decoration: BoxDecoration(color: color, borderRadius: BorderRadius.circular(kRedondeo ? (2) : 0)),
                 ),
             ],
           ),
@@ -503,7 +504,7 @@ class TrackTile extends StatelessWidget {
                             width: 46,
                             height: 46,
                             decoration: BoxDecoration(
-                                color: const Color(0x99000000), borderRadius: BorderRadius.circular(10)),
+                                color: const Color(0x99000000), borderRadius: BorderRadius.circular(kRedondeo ? (10) : 0)),
                             alignment: Alignment.center,
                             child: PlayingBars(playing: audio.isPlaying, color: Colors.white),
                           ),
@@ -745,9 +746,9 @@ class SoftButton extends StatelessWidget {
     final p = pal(context);
     return Material(
       color: p.chip,
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12), side: BorderSide(color: p.lineStrong)),
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(kRedondeo ? (12) : 0), side: BorderSide(color: p.lineStrong)),
       child: InkWell(
-        borderRadius: BorderRadius.circular(12),
+        borderRadius: BorderRadius.circular(kRedondeo ? (12) : 0),
         onTap: onTap,
         child: Padding(
           padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
@@ -771,21 +772,21 @@ class PrimaryButton extends StatelessWidget {
   final VoidCallback onTap;
   @override
   Widget build(BuildContext context) {
-    final p = pal(context);
+    // (Nube, «Metro»: bloque macizo del color de acento —sigue a la carátula—,
+    // plano, sin sombra, con letras blancas)
     return Material(
-      color: p.primary,
-      elevation: 3,
-      shadowColor: const Color(0x40000000),
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+      color: metroBloque(Palette.accent),
+      elevation: 0,
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(kRedondeo ? (14) : 0)),
       child: InkWell(
-        borderRadius: BorderRadius.circular(14),
+        borderRadius: BorderRadius.circular(kRedondeo ? (14) : 0),
         onTap: onTap,
         child: Padding(
           padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 11),
           child: Row(mainAxisSize: MainAxisSize.min, children: [
-            AppIcon(icon, size: 20, color: p.onPrimary),
+            AppIcon(icon, size: 20, color: Colors.white),
             const SizedBox(width: 8),
-            Flexible(child: Text(label, style: TextStyle(fontWeight: FontWeight.w700, fontSize: 14, color: p.onPrimary))),
+            Flexible(child: Text(label.toLowerCase(), style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 14, color: Colors.white))),
           ]),
         ),
       ),
@@ -1208,7 +1209,7 @@ class ToggleIconButton extends StatelessWidget {
               width: diameter,
               height: diameter,
               decoration: BoxDecoration(
-                shape: BoxShape.circle,
+                shape: (kRedondeo ? BoxShape.circle : BoxShape.rectangle),
                 color: active ? fill : fill.withValues(alpha: 0),
                 boxShadow: [
                   BoxShadow(color: fill.withValues(alpha: active ? 0.45 : 0), blurRadius: 14, spreadRadius: -2),
@@ -1256,7 +1257,7 @@ class AppWordmark extends StatelessWidget {
                 padding: EdgeInsets.symmetric(horizontal: fs * 0.22, vertical: fs * 0.08),
                 decoration: BoxDecoration(
                   color: mark.withValues(alpha: 0.14),
-                  borderRadius: BorderRadius.circular(fs),
+                  borderRadius: BorderRadius.circular(kRedondeo ? (fs) : 0),
                   border: Border.all(color: mark.withValues(alpha: 0.35), width: fs >= 30 ? 1.5 : 1),
                 ),
                 child: Row(mainAxisSize: MainAxisSize.min, children: [

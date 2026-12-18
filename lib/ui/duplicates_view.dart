@@ -16,6 +16,7 @@ import '../services/duplicates.dart';
 import 'actions.dart';
 import 'theme.dart';
 import 'widgets.dart';
+import 'esquinas.dart';
 
 Future<void> showDuplicates(BuildContext context) =>
     showPanel<void>(context, maxWidth: 640, builder: (_) => const _DuplicatesPanel());
@@ -72,7 +73,7 @@ class _Group extends StatelessWidget {
     return Container(
       margin: const EdgeInsets.only(bottom: 10),
       padding: const EdgeInsets.fromLTRB(12, 10, 6, 6),
-      decoration: BoxDecoration(color: p.chip, borderRadius: BorderRadius.circular(16), border: Border.all(color: p.line)),
+      decoration: BoxDecoration(color: p.chip, borderRadius: BorderRadius.circular(kRedondeo ? (16) : 0), border: Border.all(color: p.line)),
       child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
         Row(children: [
           CoverArt(path: first.coverPath, seed: first.coverSeed, size: 40, radius: 9),
@@ -108,7 +109,7 @@ class _FileRow extends StatelessWidget {
       child: Row(children: [
         Container(
           padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
-          decoration: BoxDecoration(color: p.accentSoft, borderRadius: BorderRadius.circular(6)),
+          decoration: BoxDecoration(color: p.accentSoft, borderRadius: BorderRadius.circular(kRedondeo ? (6) : 0)),
           child: Text(t.format, style: TextStyle(fontSize: 10.5, fontWeight: FontWeight.w800, color: p.accentInk)),
         ),
         const SizedBox(width: 8),

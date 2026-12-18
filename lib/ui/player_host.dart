@@ -18,6 +18,7 @@ import '../core.dart';
 import 'home.dart';
 import 'now_playing.dart';
 import 'theme.dart';
+import 'esquinas.dart';
 
 class PlayerHost extends StatefulWidget {
   const PlayerHost({super.key, required this.child, this.bottom});
@@ -165,7 +166,7 @@ class PlayerHostState extends State<PlayerHost> with TickerProviderStateMixin {
                         child: Transform.translate(
                           offset: Offset(0, (1 - t) * box.maxHeight),
                           child: ClipRRect(
-                            borderRadius: BorderRadius.vertical(top: Radius.circular(22 * (1 - t))),
+                            borderRadius: BorderRadius.vertical(top: Radius.circular(kRedondeo ? (22 * (1 - t)) : 0)),
                             child: child,
                           ),
                         ),

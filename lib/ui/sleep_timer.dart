@@ -22,6 +22,7 @@ import '../services/player.dart' show SleepState;
 import 'actions.dart';
 import 'theme.dart';
 import 'widgets.dart';
+import 'esquinas.dart';
 
 /// Estado del temporizador. (En las pruebas de pantalla se usa uno de mentira,
 /// sin reproductor: [debugSleepState].)
@@ -55,9 +56,9 @@ class _SleepPanel extends StatelessWidget {
         String label(int m) => m < 60 ? trf('{0} min', [m]) : (m % 60 == 0 ? trf('{0} h', [m ~/ 60]) : trf('{0} h {1} min', [m ~/ 60, m % 60]));
         Widget option(String text, VoidCallback onTap) => Material(
               color: p.chip,
-              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14), side: BorderSide(color: p.line)),
+              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(kRedondeo ? (14) : 0), side: BorderSide(color: p.line)),
               child: InkWell(
-                borderRadius: BorderRadius.circular(14),
+                borderRadius: BorderRadius.circular(kRedondeo ? (14) : 0),
                 onTap: () {
                   onTap();
                   Navigator.of(context).maybePop();
@@ -83,7 +84,7 @@ class _SleepPanel extends StatelessWidget {
                   : Container(
                       margin: const EdgeInsets.only(bottom: 16),
                       padding: const EdgeInsets.fromLTRB(16, 14, 10, 14),
-                      decoration: BoxDecoration(color: p.accentSoft, borderRadius: BorderRadius.circular(16)),
+                      decoration: BoxDecoration(color: p.accentSoft, borderRadius: BorderRadius.circular(kRedondeo ? (16) : 0)),
                       child: Row(children: [
                         Icon(Icons.bedtime_rounded, color: p.accentInk, size: 26),
                         const SizedBox(width: 12),
@@ -150,7 +151,7 @@ class SleepIconButton extends StatelessWidget {
         return Tooltip(
           message: tr('Temporizador para dormir'),
           child: InkWell(
-            borderRadius: BorderRadius.circular(999),
+            borderRadius: BorderRadius.circular(kRedondeo ? (999) : 0),
             onTap: () => showSleepTimer(context),
             // Prendido: píldora RELLENA con el color de la carátula (con
             // contraste) y un saltito al activarse, como los demás botones.
@@ -167,7 +168,7 @@ class SleepIconButton extends StatelessWidget {
               padding: EdgeInsets.symmetric(horizontal: on ? 12 : 8),
               decoration: BoxDecoration(
                 color: on ? fill : Colors.transparent,
-                borderRadius: BorderRadius.circular(999),
+                borderRadius: BorderRadius.circular(kRedondeo ? (999) : 0),
                 boxShadow: [BoxShadow(color: fill.withValues(alpha: on ? 0.4 : 0), blurRadius: 12, spreadRadius: -2)],
               ),
               child: Row(mainAxisSize: MainAxisSize.min, children: [
@@ -218,9 +219,9 @@ class SleepIndicator extends StatelessWidget {
                   message: tr('Temporizador para dormir: tocá para cambiarlo o cancelarlo'),
                   child: Material(
                     color: toggleColors(p).$1,
-                    shape: const StadiumBorder(),
+                    shape: (kRedondeo ? const StadiumBorder() : const RoundedRectangleBorder()),
                     child: InkWell(
-                      customBorder: const StadiumBorder(),
+                      customBorder: (kRedondeo ? const StadiumBorder() : const RoundedRectangleBorder()),
                       onTap: () => showSleepTimer(context),
                       child: Padding(
                         padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),

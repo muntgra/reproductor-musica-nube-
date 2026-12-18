@@ -49,6 +49,7 @@ import '../models/track.dart';
 import '../services/lyrics.dart';
 import 'theme.dart';
 import 'widgets.dart';
+import 'esquinas.dart';
 
 class SeekBar extends StatefulWidget {
   const SeekBar({super.key, this.compact = false});
@@ -399,7 +400,7 @@ class _Bubble extends StatelessWidget {
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
       decoration: BoxDecoration(
         color: p.dark ? const Color(0xF2232326) : const Color(0xF2FFFFFF),
-        borderRadius: BorderRadius.circular(10),
+        borderRadius: BorderRadius.circular(kRedondeo ? (10) : 0),
         border: Border.all(color: p.lineStrong),
         boxShadow: const [BoxShadow(color: Color(0x33000000), blurRadius: 12, offset: Offset(0, 4))],
       ),
@@ -475,7 +476,7 @@ class _LinePainter extends CustomPainter {
       if (r <= l) continue;
       final big = edges.length > 2 && focusX != null && focusX >= edges[i] && focusX <= edges[i + 1];
       final th = big ? thick + 3 : thick;
-      final rad = Radius.circular(th / 2);
+      final rad = Radius.circular(kRedondeo ? (th / 2) : 0);
       canvas.drawRRect(RRect.fromLTRBR(l, y - th / 2, r, y + th / 2, rad), trackPaint);
       if (x > l) {
         canvas.drawRRect(RRect.fromLTRBR(l, y - th / 2, x < r ? x : r, y + th / 2, rad), fillPaint);

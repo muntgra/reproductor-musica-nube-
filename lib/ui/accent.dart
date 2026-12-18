@@ -26,7 +26,10 @@ import '../services/settings.dart';
 /// Acento de Música JB Nube: el ROJO de Apple Music (la app ya no toma el color
 /// de la carátula de fábrica; se puede prender en Ajustes). El LOGO sigue azul
 /// (ver kAzulLogo en widgets.dart).
-const defaultAccent = Color(0xFFFA2D48);
+// (Nube: el azul del logo es el color principal; con cada canción el acento
+// toma el color de su carátula —ver AccentController— y vuelve a este azul
+// cuando no suena nada)
+const defaultAccent = Color(0xFF2563EB);
 
 class AccentController extends ChangeNotifier {
   AccentController(this._settings) : _enabled = _settings.dynamicAccent;

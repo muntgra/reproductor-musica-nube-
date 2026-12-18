@@ -24,6 +24,7 @@ import '../i18n.dart';
 import '../services/pc_link.dart';
 import 'theme.dart';
 import 'widgets.dart';
+import 'esquinas.dart';
 
 const _cielo = Color(0xFF38BDF8); // celeste
 const _indigo = Color(0xFF6366F1);
@@ -117,7 +118,7 @@ BoxDecoration barraApple(Palette p, {bool arriba = false, bool abajo = false, bo
 
 /// Superficie de vidrio sobre el cielo (paneles que flotan; primera estética de Nube).
 BoxDecoration vidrio(Palette p, {double radio = 22, bool sombra = true, bool fuerte = false}) => BoxDecoration(
-      borderRadius: BorderRadius.circular(radio),
+      borderRadius: BorderRadius.circular(kRedondeo ? (radio) : 0),
       gradient: LinearGradient(
         begin: Alignment.topCenter,
         end: Alignment.bottomCenter,
@@ -206,7 +207,7 @@ class EstadoNube extends StatelessWidget {
                 child: Container(
                   width: 9,
                   height: 9,
-                  decoration: BoxDecoration(color: punto, shape: BoxShape.circle, border: Border.all(color: p.card, width: 1.6)),
+                  decoration: BoxDecoration(color: punto, shape: (kRedondeo ? BoxShape.circle : BoxShape.rectangle), border: Border.all(color: p.card, width: 1.6)),
                 ),
               ),
             ),
@@ -221,11 +222,11 @@ class EstadoNube extends StatelessWidget {
             color: Colors.transparent,
             child: InkWell(
               onTap: onTap,
-              borderRadius: BorderRadius.circular(16),
+              borderRadius: BorderRadius.circular(kRedondeo ? (16) : 0),
               child: Container(
                 padding: const EdgeInsets.fromLTRB(12, 10, 12, 10),
                 decoration: BoxDecoration(
-                  borderRadius: BorderRadius.circular(12),
+                  borderRadius: BorderRadius.circular(kRedondeo ? (12) : 0),
                   color: p.dark ? const Color(0xFF2C2C2E) : Colors.white,
                   border: Border.all(color: p.line),
                 ),
@@ -288,7 +289,7 @@ class _LatidoState extends State<_Latido> with SingleTickerProviderStateMixin {
               if (widget.activo)
                 Transform.scale(
                   scale: 1 + t * 1.4,
-                  child: Opacity(opacity: (1 - t) * 0.45, child: Container(width: 9, height: 9, decoration: const BoxDecoration(color: Color(0xFF22C55E), shape: BoxShape.circle))),
+                  child: Opacity(opacity: (1 - t) * 0.45, child: Container(width: 9, height: 9, decoration: const BoxDecoration(color: Color(0xFF22C55E), shape: (kRedondeo ? BoxShape.circle : BoxShape.rectangle)))),
                 ),
               child!,
             ]);

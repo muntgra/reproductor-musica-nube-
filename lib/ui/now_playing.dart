@@ -20,6 +20,7 @@ import 'section_icons.dart';
 import 'theme.dart';
 import 'seek_bar.dart';
 import 'widgets.dart';
+import 'esquinas.dart';
 
 void openNowPlaying(BuildContext context) {
   Navigator.of(context).push(PageRouteBuilder(
@@ -223,7 +224,7 @@ class _NowPlayingScreenState extends State<NowPlayingScreen> {
                                   height: artMax,
                                   decoration: BoxDecoration(
                                     color: p.card.withValues(alpha: 0.55),
-                                    borderRadius: BorderRadius.circular(22),
+                                    borderRadius: BorderRadius.circular(kRedondeo ? (22) : 0),
                                     border: Border.all(color: p.line),
                                   ),
                                   child: LyricsView(track: t),
@@ -492,7 +493,7 @@ class _ArtworkState extends State<_Artwork> with SingleTickerProviderStateMixin 
     final cover = CoverArt(path: t.coverPath, seed: t.coverSeed, size: size, radius: 24);
     return Container(
       decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(24),
+        borderRadius: BorderRadius.circular(kRedondeo ? (24) : 0),
         boxShadow: [
           BoxShadow(color: Colors.black.withValues(alpha: 0.35), blurRadius: 40, offset: const Offset(0, 18)),
           BoxShadow(color: Colors.black.withValues(alpha: p.dark ? 0.55 : 0.2), blurRadius: 28, offset: const Offset(0, 14)),
@@ -662,11 +663,11 @@ class _Controls extends StatelessWidget {
                 final playing = snap.data ?? audio.isPlaying;
                 return Material(
                   color: p.primary,
-                  shape: const CircleBorder(),
+                  shape: (kRedondeo ? const CircleBorder() : const RoundedRectangleBorder()),
                   elevation: 6,
                   shadowColor: const Color(0x55000000),
                   child: InkWell(
-                    customBorder: const CircleBorder(),
+                    customBorder: (kRedondeo ? const CircleBorder() : const RoundedRectangleBorder()),
                     onTap: audio.playPause,
                     child: SizedBox(
                       width: 76,
@@ -766,7 +767,7 @@ class _Controls extends StatelessWidget {
               final on = audioFx.speed != 1.0;
               final (fill, ink) = toggleColors(p);
               return InkWell(
-                borderRadius: BorderRadius.circular(999),
+                borderRadius: BorderRadius.circular(kRedondeo ? (999) : 0),
                 onTap: () => showEqualizer(context),
                 child: AnimatedContainer(
                   duration: kAnimFast,
@@ -774,7 +775,7 @@ class _Controls extends StatelessWidget {
                   height: 36,
                   padding: const EdgeInsets.symmetric(horizontal: 12),
                   alignment: Alignment.center,
-                  decoration: BoxDecoration(color: on ? fill : Colors.transparent, borderRadius: BorderRadius.circular(999)),
+                  decoration: BoxDecoration(color: on ? fill : Colors.transparent, borderRadius: BorderRadius.circular(kRedondeo ? (999) : 0)),
                   child: Text('${audioFx.speed.toStringAsFixed(audioFx.speed == audioFx.speed.roundToDouble() ? 0 : 2)}×',
                       style: TextStyle(fontWeight: FontWeight.w800, color: on ? ink : p.muted)),
                 ),
@@ -801,7 +802,7 @@ class _Pill extends StatelessWidget {
     return Material(
       color: Colors.transparent,
       child: InkWell(
-        borderRadius: BorderRadius.circular(999),
+        borderRadius: BorderRadius.circular(kRedondeo ? (999) : 0),
         onTap: onTap,
         child: AnimatedContainer(
           duration: kAnimFast,
@@ -811,7 +812,7 @@ class _Pill extends StatelessWidget {
           // garantizado), no sólo un tinte suave que a veces no se notaba.
           decoration: BoxDecoration(
             color: active ? toggleColors(p).$1 : p.chip,
-            borderRadius: BorderRadius.circular(999),
+            borderRadius: BorderRadius.circular(kRedondeo ? (999) : 0),
             border: Border.all(color: active ? toggleColors(p).$1 : p.line),
           ),
           child: Row(mainAxisSize: MainAxisSize.min, children: [
@@ -837,13 +838,13 @@ class _QueueGlass extends StatelessWidget {
   Widget build(BuildContext context) {
     final p = pal(context);
     return ClipRRect(
-      borderRadius: BorderRadius.circular(22),
+      borderRadius: BorderRadius.circular(kRedondeo ? (22) : 0),
       child: BackdropFilter(
         filter: ui.ImageFilter.blur(sigmaX: 24, sigmaY: 24),
         child: Container(
           decoration: BoxDecoration(
             color: (p.dark ? const Color(0xFF0A101C) : Colors.white).withValues(alpha: p.dark ? 0.72 : 0.82),
-            borderRadius: BorderRadius.circular(22),
+            borderRadius: BorderRadius.circular(kRedondeo ? (22) : 0),
             border: Border.all(color: p.lineStrong),
           ),
           child: child,
@@ -921,7 +922,7 @@ class _LinkState extends State<_Link> {
         onEnter: (_) => setState(() => _hover = true),
         onExit: (_) => setState(() => _hover = false),
         child: InkWell(
-          borderRadius: BorderRadius.circular(8),
+          borderRadius: BorderRadius.circular(kRedondeo ? (8) : 0),
           onTap: widget.onTap,
           child: Padding(
             padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 3),
@@ -997,7 +998,7 @@ void showQueueSheet(BuildContext context) {
                 itemCount: q.length,
                 onReorderItem: (a, b) => audio.moveInQueue(a, b >= a ? b + 1 : b),
                 proxyDecorator: (child, _, __) =>
-                    Material(color: p.card, elevation: 8, borderRadius: BorderRadius.circular(10), child: child),
+                    Material(color: p.card, elevation: 8, borderRadius: BorderRadius.circular(kRedondeo ? (10) : 0), child: child),
                 itemBuilder: (ctx, i) {
                   final t = q[i];
                   final isCur = i == audio.index;

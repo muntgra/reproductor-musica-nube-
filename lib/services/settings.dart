@@ -82,8 +82,10 @@ class Settings {
   /// Color de la app según la carátula de lo que suena.
   /// Color de la app según la carátula. En Música JB Nube viene APAGADO: la app
   /// usa su rojo fijo (estética tipo Apple Music); se puede prender en Ajustes.
-  bool get dynamicAccent => _p.getBool('accent.dynamic.nube') ?? false;
-  set dynamicAccent(bool v) => _p.setBool('accent.dynamic.nube', v);
+  // (Nube, rediseño «Metro»: el color sigue a la carátula DE FÁBRICA; llave
+  // nueva para que se encienda también a quien ya tenía la app instalada)
+  bool get dynamicAccent => _p.getBool('accent.dynamic.nube2') ?? true;
+  set dynamicAccent(bool v) => _p.setBool('accent.dynamic.nube2', v);
 
   /// PC: al cerrar la ventana, la música sigue en la bandeja del sistema.
   /// La X de la ventana deja la app en la bandeja (sigue sonando y, en Música JB

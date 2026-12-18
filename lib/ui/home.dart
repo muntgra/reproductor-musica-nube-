@@ -41,6 +41,7 @@ import 'section_icons.dart';
 import '../services/pc_link.dart';
 import 'pc_view.dart';
 import 'nube_style.dart';
+import 'esquinas.dart';
 
 class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});
@@ -252,7 +253,7 @@ class _TopBar extends StatelessWidget {
           EstadoNube(compacto: true, onTap: () => openSettings(context)),
           IconButton(
             tooltip: tr('Ajustes'),
-            icon: Icon(Icons.account_circle_outlined, size: 28, color: Palette.accent),
+            icon: Icon(Icons.settings_outlined, size: 26, color: p.strong),
             onPressed: () => openSettings(context),
           ),
         ]),
@@ -298,20 +299,27 @@ class _NavItem extends StatelessWidget {
       onTap: onTap,
       splashColor: Colors.transparent,
       highlightColor: Colors.transparent,
-      child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
-        // Píldora de color detrás del ícono de la pestaña activa.
-        // (Nube, estilo Apple Music: sin píldora; la pestaña elegida, en rojo)
+      child: Column(children: [
+        // (Nube, rediseño «Metro»: la pestaña elegida lleva una franja maciza
+        // del color de acento arriba, de borde a borde, y su ícono en ese color)
+        AnimatedContainer(
+          duration: kAnimFast,
+          height: 3,
+          color: selected ? Palette.accent : Colors.transparent,
+        ),
+        const Spacer(),
         NavIcon(icon: icon, active: selected, size: 26, color: selected ? Palette.accent : const Color(0xFF9A9A9F)),
         const SizedBox(height: 3),
         AnimatedDefaultTextStyle(
           duration: kAnimFast,
           style: TextStyle(
               fontFamily: 'Inter',
-              fontSize: 10.5,
-              fontWeight: FontWeight.w600,
+              fontSize: 11,
+              fontWeight: selected ? FontWeight.w600 : FontWeight.w400,
               color: selected ? Palette.accent : const Color(0xFF9A9A9F)),
-          child: Text(label),
+          child: Text(label.toLowerCase()),
         ),
+        const Spacer(),
       ]),
     );
   }
@@ -429,9 +437,10 @@ class _LibStrip extends StatelessWidget {
                 child: Padding(
                   padding: const EdgeInsets.fromLTRB(16, 6, 16, 8),
                   // (Nube, estilo iOS: control segmentado gris)
+                  // (Nube, rediseño «Metro»: sin fondo gris; la sección elegida es
+                  // un bloque macizo del color de acento con letras blancas)
                   child: Container(
-                    decoration: BoxDecoration(color: const Color(0xFFEEEEF0), borderRadius: BorderRadius.circular(12)),
-                    padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 5),
+                    padding: EdgeInsets.zero,
                     child: Row(children: [
                       for (var i = 0; i < _libTabs.length; i++) ...[
                         // Cuánto está "abierta" esta píldora (0 = sólo ícono, 1 = ícono + nombre).
@@ -461,9 +470,9 @@ class _LibStrip extends StatelessWidget {
                                     padding: EdgeInsets.symmetric(horizontal: 11 + 5 * open),
                                     // (estilo iOS: la elegida, blanca con sombra suave)
                                     decoration: BoxDecoration(
-                                      color: Color.lerp(Colors.transparent, Colors.white, open),
-                                      borderRadius: BorderRadius.circular(9),
-                                      boxShadow: open > 0.5
+                                      color: Color.lerp(Colors.transparent, metroBloque(Palette.accent), open),
+                                      borderRadius: BorderRadius.circular(kRedondeo ? (9) : 0),
+                                      boxShadow: false
                                           ? [
                                               BoxShadow(
                                                   color: Colors.black.withValues(alpha: 0.12 * open),
@@ -477,7 +486,7 @@ class _LibStrip extends StatelessWidget {
                                         icon: _libTabs[i].$1,
                                         active: i == sel && vis > 0.5,
                                         size: 22,
-                                        color: Color.lerp(p.muted, Palette.accent, open)!,
+                                        color: Color.lerp(p.muted, Colors.white, open)!,
                                       ),
                                       if (open > 0.02) ...[
                                         SizedBox(width: 8 * open),
@@ -493,7 +502,7 @@ class _LibStrip extends StatelessWidget {
                                                   maxLines: 1,
                                                   softWrap: false,
                                                   textScaler: scaler,
-                                                  style: style),
+                                                  style: style.copyWith(color: Colors.white)),
                                             ),
                                           ),
                                         ),
@@ -535,7 +544,7 @@ class _ScanBar extends StatelessWidget {
       child: Row(children: [
         Expanded(
           child: ClipRRect(
-            borderRadius: BorderRadius.circular(4),
+            borderRadius: BorderRadius.circular(kRedondeo ? (4) : 0),
             child: LinearProgressIndicator(
                 value: v, minHeight: 3, color: Palette.accent, backgroundColor: p.lineStrong),
           ),
@@ -565,7 +574,7 @@ class _PermissionView extends StatelessWidget {
             padding: const EdgeInsets.all(22),
             decoration: BoxDecoration(
               color: p.card,
-              borderRadius: BorderRadius.circular(20),
+              borderRadius: BorderRadius.circular(kRedondeo ? (20) : 0),
               border: Border(
                 left: BorderSide(color: Palette.accent, width: 6),
                 top: BorderSide(color: p.line),
@@ -749,7 +758,7 @@ class _SongsView extends StatelessWidget {
                     Container(
                       width: 6,
                       height: 6,
-                      decoration: BoxDecoration(color: Palette.accent, shape: BoxShape.circle),
+                      decoration: BoxDecoration(color: Palette.accent, shape: (kRedondeo ? BoxShape.circle : BoxShape.rectangle)),
                     ),
                     const SizedBox(width: 8),
                     Text(it, style: labelStyle(p).copyWith(color: p.accentInk)),
@@ -782,9 +791,9 @@ class _WideButton extends StatelessWidget {
     final fg = filled ? p.onAccent : p.text;
     return Material(
       color: filled ? Palette.accent : p.chip,
-      shape: StadiumBorder(side: BorderSide(color: filled ? Palette.accent : p.lineStrong)),
+      shape: (kRedondeo ? StadiumBorder(side: BorderSide(color: filled ? Palette.accent : p.lineStrong)) : RoundedRectangleBorder(side: BorderSide(color: filled ? Palette.accent : p.lineStrong))),
       child: InkWell(
-        customBorder: const StadiumBorder(),
+        customBorder: (kRedondeo ? const StadiumBorder() : const RoundedRectangleBorder()),
         onTap: onTap,
         child: SizedBox(
           height: 46,
@@ -928,7 +937,7 @@ class _PlaylistsView extends StatelessWidget {
                   leading: Container(
                     width: 48,
                     height: 48,
-                    decoration: BoxDecoration(color: p.chip, borderRadius: BorderRadius.circular(12), border: Border.all(color: p.lineStrong)),
+                    decoration: BoxDecoration(color: p.chip, borderRadius: BorderRadius.circular(kRedondeo ? (12) : 0), border: Border.all(color: p.lineStrong)),
                     child: Icon(Icons.add_rounded, color: p.text, size: 26),
                   ),
                   title: tr('Crear nueva playlist'),
@@ -1093,13 +1102,13 @@ class _AlbumsView extends StatelessWidget {
                 (context, i) {
                   final a = list[i];
                   return InkWell(
-                    borderRadius: BorderRadius.circular(16),
+                    borderRadius: BorderRadius.circular(kRedondeo ? (16) : 0),
                     onTap: () => openAlbum(context, a),
                     child: Container(
                       padding: const EdgeInsets.all(8),
                       decoration: BoxDecoration(
                         color: p.card,
-                        borderRadius: BorderRadius.circular(16),
+                        borderRadius: BorderRadius.circular(kRedondeo ? (16) : 0),
                         border: Border.all(color: p.line),
                       ),
                       child: Column(
@@ -1204,7 +1213,7 @@ class _FoldersView extends StatelessWidget {
                 leading: Container(
                   width: 48,
                   height: 48,
-                  decoration: BoxDecoration(color: p.accentSoft, borderRadius: BorderRadius.circular(12)),
+                  decoration: BoxDecoration(color: p.accentSoft, borderRadius: BorderRadius.circular(kRedondeo ? (12) : 0)),
                   child: Icon(Icons.folder_rounded, color: p.accentInk),
                 ),
                 title: f.name,
@@ -1274,7 +1283,7 @@ class _FilterFieldState extends State<_FilterField> {
           filled: true,
           fillColor: p.input,
           contentPadding: EdgeInsets.zero,
-          border: OutlineInputBorder(borderRadius: BorderRadius.circular(12), borderSide: BorderSide.none),
+          border: OutlineInputBorder(borderRadius: BorderRadius.circular(kRedondeo ? (12) : 0), borderSide: BorderSide.none),
         ),
       ),
     );
@@ -1348,9 +1357,9 @@ class _SortButton extends StatelessWidget {
     final desc = viewPrefs.descOf(view, def: sorts[cur]?.descByDefault ?? false);
     return Material(
       color: p.chip,
-      shape: StadiumBorder(side: BorderSide(color: p.lineStrong)),
+      shape: (kRedondeo ? StadiumBorder(side: BorderSide(color: p.lineStrong)) : RoundedRectangleBorder(side: BorderSide(color: p.lineStrong))),
       child: InkWell(
-        customBorder: const StadiumBorder(),
+        customBorder: (kRedondeo ? const StadiumBorder() : const RoundedRectangleBorder()),
         onTap: () => showSortSheet(context, view, sorts),
         child: Padding(
           padding: const EdgeInsets.fromLTRB(12, 8, 10, 8),
@@ -1360,7 +1369,7 @@ class _SortButton extends StatelessWidget {
                 width: 14,
                 height: 14,
                 decoration: BoxDecoration(
-                    color: colorAtRyb(viewPrefs.hueOf(view)), shape: BoxShape.circle, border: Border.all(color: p.card, width: 1.5)),
+                    color: colorAtRyb(viewPrefs.hueOf(view)), shape: (kRedondeo ? BoxShape.circle : BoxShape.rectangle), border: Border.all(color: p.card, width: 1.5)),
               )
             else
               Icon(desc ? Icons.arrow_downward_rounded : Icons.arrow_upward_rounded, size: 15, color: p.accentInk),
@@ -1394,7 +1403,7 @@ Future<void> showSortSheet(BuildContext context, String view, Map<String, SortOp
             panelTitle(p, tr('LIBRERÍA'), tr('Ordenar por')),
             for (final e in sorts.entries)
               InkWell(
-                borderRadius: BorderRadius.circular(12),
+                borderRadius: BorderRadius.circular(kRedondeo ? (12) : 0),
                 onTap: () {
                   if (e.key == 'color') {
                     viewPrefs.setSort(view, 'color', descending: false);
@@ -1409,7 +1418,7 @@ Future<void> showSortSheet(BuildContext context, String view, Map<String, SortOp
                   padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
                   decoration: BoxDecoration(
                     color: e.key == cur ? p.accentSoft : Colors.transparent,
-                    borderRadius: BorderRadius.circular(12),
+                    borderRadius: BorderRadius.circular(kRedondeo ? (12) : 0),
                   ),
                   child: Row(children: [
                     if (e.key == 'color')
@@ -1417,7 +1426,7 @@ Future<void> showSortSheet(BuildContext context, String view, Map<String, SortOp
                         width: 18,
                         height: 18,
                         decoration: BoxDecoration(
-                          shape: BoxShape.circle,
+                          shape: (kRedondeo ? BoxShape.circle : BoxShape.rectangle),
                           gradient: SweepGradient(colors: [for (var i = 0; i <= 12; i++) colorAtRyb(i * 30.0)]),
                         ),
                       )
@@ -1622,7 +1631,10 @@ class MiniPlayer extends StatelessWidget {
           duration: kAnim,
           curve: kAnimCurve,
           alignment: Alignment.bottomCenter,
-          child: t == null ? SizedBox(width: double.infinity, height: MediaQuery.paddingOf(context).bottom) : _bar(context, t, p),
+          child: t == null
+              ? SizedBox(width: double.infinity, height: MediaQuery.paddingOf(context).bottom)
+              // (Nube, «Metro»: la barrita es un bloque del color de la carátula)
+              : ListenableBuilder(listenable: accentCtl, builder: (context, _) => _bar(context, t, p)),
         );
       },
     );
@@ -1633,9 +1645,13 @@ class MiniPlayer extends StatelessWidget {
   static String _subtitle(Track t) => (t.album.trim().isEmpty || t.albumFromFolder) ? t.artist : t.album;
 
   Widget _bar(BuildContext context, Track t, Palette p) {
-        // (Nube, estilo Apple Music: barrita clara pegada a las pestañas, con línea finita arriba)
-        return Container(
-          decoration: barraApple(p, arriba: true, fondo: p.dark ? const Color(0xF22C2C2E) : const Color(0xF5F4F4F6)),
+        // (Nube, rediseño «Metro»: la barrita es un bloque macizo del color de
+        // la carátula que suena, con letras e íconos blancos; cambia de color
+        // con cada canción)
+        const blanco = Colors.white;
+        return AnimatedContainer(
+          duration: const Duration(milliseconds: 450),
+          color: metroBloque(Palette.accent, desplazar: -0.04),
           padding: EdgeInsets.only(bottom: MediaQuery.paddingOf(context).bottom),
           child: MaxWidth(
             width: 1100,
@@ -1651,8 +1667,8 @@ class MiniPlayer extends StatelessWidget {
                     final v = dur.inMilliseconds == 0 ? 0.0 : pos.inMilliseconds / dur.inMilliseconds;
                     return LinearProgressIndicator(
                       value: v.clamp(0.0, 1.0),
-                      minHeight: 1.5,
-                      color: Palette.accent,
+                      minHeight: 3,
+                      color: blanco,
                       // Riel tenue: se entiende que es el avance de la canción.
                       backgroundColor: Colors.transparent,
                     );
@@ -1667,8 +1683,8 @@ class MiniPlayer extends StatelessWidget {
                       // conviven en la misma pantalla y compartirían etiqueta.
                       DecoratedBox(
                         decoration: BoxDecoration(
-                          borderRadius: BorderRadius.circular(6),
-                          boxShadow: const [BoxShadow(color: Color(0x26000000), blurRadius: 6, offset: Offset(0, 2))],
+                          borderRadius: BorderRadius.circular(kRedondeo ? (6) : 0),
+                          boxShadow: const [],
                         ),
                         child: onOpen != null
                             ? CoverArt(path: t.coverPath, seed: t.coverSeed, size: 46, radius: 6)
@@ -1683,10 +1699,10 @@ class MiniPlayer extends StatelessWidget {
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
                             MarqueeText(t.title,
-                                style: TextStyle(fontWeight: FontWeight.w500, fontSize: 15, color: p.strong, height: 1.25)),
+                                style: const TextStyle(fontWeight: FontWeight.w500, fontSize: 15, color: blanco, height: 1.25)),
                             const SizedBox(height: 2),
                             MarqueeText(_subtitle(t),
-                                style: TextStyle(fontSize: 12.5, color: p.muted, fontWeight: FontWeight.w600, height: 1.25)),
+                                style: TextStyle(fontSize: 12.5, color: blanco.withValues(alpha: 0.78), fontWeight: FontWeight.w400, height: 1.25)),
                           ],
                         ),
                       ),
@@ -1705,14 +1721,14 @@ class MiniPlayer extends StatelessWidget {
                             message: playing ? tr('Pausa') : tr('Reproducir'),
                             child: Material(
                               color: Colors.transparent,
-                              shape: const CircleBorder(),
+                              shape: (kRedondeo ? const CircleBorder() : const RoundedRectangleBorder()),
                               child: InkWell(
-                                customBorder: const CircleBorder(),
+                                customBorder: (kRedondeo ? const CircleBorder() : const RoundedRectangleBorder()),
                                 onTap: audio.playPause,
                                 child: SizedBox(
                                   width: 44,
                                   height: 44,
-                                  child: Center(child: PlayPauseIcon(playing: playing, size: 28, color: p.strong)),
+                                  child: Center(child: PlayPauseIcon(playing: playing, size: 28, color: blanco)),
                                 ),
                               ),
                             ),
@@ -1722,7 +1738,7 @@ class MiniPlayer extends StatelessWidget {
                       _MiniButton(
                         icon: Icons.fast_forward_rounded,
                         size: 30,
-                        color: p.strong,
+                        color: blanco,
                         tooltip: tr('Siguiente'),
                         onTap: audio.skipToNext,
                       ),

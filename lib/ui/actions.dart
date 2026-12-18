@@ -28,6 +28,7 @@ import '../services/system_extras.dart';
 import 'theme.dart';
 import 'widgets.dart';
 import '../services/pc_link.dart';
+import 'esquinas.dart';
 
 bool isDesktopLayout(BuildContext context) =>
     (Platform.isWindows || Platform.isLinux || Platform.isMacOS) && MediaQuery.sizeOf(context).width >= 860;
@@ -119,7 +120,7 @@ class _AvisoState extends State<_Aviso> with SingleTickerProviderStateMixin {
                     padding: const EdgeInsets.fromLTRB(8, 8, 18, 8),
                     decoration: BoxDecoration(
                       color: p.card,
-                      borderRadius: BorderRadius.circular(999),
+                      borderRadius: BorderRadius.circular(kRedondeo ? (999) : 0),
                       border: Border.all(color: p.lineStrong),
                       boxShadow: [
                         BoxShadow(
@@ -132,7 +133,7 @@ class _AvisoState extends State<_Aviso> with SingleTickerProviderStateMixin {
                       Container(
                         width: 26,
                         height: 26,
-                        decoration: BoxDecoration(color: p.accentSoft, shape: BoxShape.circle),
+                        decoration: BoxDecoration(color: p.accentSoft, shape: (kRedondeo ? BoxShape.circle : BoxShape.rectangle)),
                         child: Icon(widget.icon, size: 16, color: p.accentInk),
                       ),
                       const SizedBox(width: 10),
@@ -194,7 +195,7 @@ class _CopyButtonState extends State<CopyButton> {
     return Tooltip(
       message: _ok ? widget.done : widget.tooltip,
       child: InkWell(
-        borderRadius: BorderRadius.circular(999),
+        borderRadius: BorderRadius.circular(kRedondeo ? (999) : 0),
         onTap: _copy,
         child: AnimatedContainer(
           duration: const Duration(milliseconds: 200),
@@ -202,7 +203,7 @@ class _CopyButtonState extends State<CopyButton> {
           padding: EdgeInsets.symmetric(horizontal: _ok ? 12 : 9, vertical: 8),
           decoration: BoxDecoration(
             color: _ok ? p.accentSoft : Colors.transparent,
-            borderRadius: BorderRadius.circular(999),
+            borderRadius: BorderRadius.circular(kRedondeo ? (999) : 0),
           ),
           child: AnimatedSwitcher(
             duration: const Duration(milliseconds: 200),
@@ -231,7 +232,7 @@ Future<T?> showPanel<T>(BuildContext context, {required Widget Function(BuildCon
       builder: (ctx) => Dialog(
         backgroundColor: p.card,
         surfaceTintColor: Colors.transparent,
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20), side: BorderSide(color: p.lineStrong)),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(kRedondeo ? (20) : 0), side: BorderSide(color: p.lineStrong)),
         child: ConstrainedBox(
           constraints: BoxConstraints(maxWidth: maxWidth, maxHeight: MediaQuery.sizeOf(ctx).height * 0.86),
           child: Padding(padding: const EdgeInsets.fromLTRB(24, 22, 24, 18), child: builder(ctx)),
@@ -287,9 +288,9 @@ Future<String?> askName(BuildContext context, {required String title, String ini
             filled: true,
             fillColor: p.input,
             enabledBorder: OutlineInputBorder(
-                borderRadius: BorderRadius.circular(12), borderSide: BorderSide(color: p.lineStrong)),
+                borderRadius: BorderRadius.circular(kRedondeo ? (12) : 0), borderSide: BorderSide(color: p.lineStrong)),
             focusedBorder: OutlineInputBorder(
-                borderRadius: BorderRadius.circular(12), borderSide: BorderSide(color: Palette.accent, width: 1.5)),
+                borderRadius: BorderRadius.circular(kRedondeo ? (12) : 0), borderSide: BorderSide(color: Palette.accent, width: 1.5)),
           ),
           onSubmitted: (v) => Navigator.pop(ctx, v.trim().isEmpty ? null : v.trim()),
         ),
@@ -473,7 +474,7 @@ class _ListOption extends StatelessWidget {
   Widget build(BuildContext context) {
     final p = pal(context);
     return InkWell(
-      borderRadius: BorderRadius.circular(12),
+      borderRadius: BorderRadius.circular(kRedondeo ? (12) : 0),
       onTap: onTap,
       child: Padding(
         padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 6),
@@ -482,7 +483,7 @@ class _ListOption extends StatelessWidget {
             width: 42,
             height: 42,
             decoration: BoxDecoration(
-                color: accent ? Palette.accent : p.accentSoft, borderRadius: BorderRadius.circular(12)),
+                color: accent ? Palette.accent : p.accentSoft, borderRadius: BorderRadius.circular(kRedondeo ? (12) : 0)),
             child: Icon(icon, color: accent ? p.onAccent : p.accentInk),
           ),
           const SizedBox(width: 12),
@@ -578,7 +579,7 @@ class _HeartIconState extends State<HeartIcon> with SingleTickerProviderStateMix
                   width: s * (0.6 + 1.1 * ring),
                   height: s * (0.6 + 1.1 * ring),
                   decoration: BoxDecoration(
-                    shape: BoxShape.circle,
+                    shape: (kRedondeo ? BoxShape.circle : BoxShape.rectangle),
                     border: Border.all(color: widget.onColor.withValues(alpha: 0.55 * (1 - ring)), width: 2),
                   ),
                 ),
@@ -624,7 +625,7 @@ class _EqPanel extends StatelessWidget {
             selectedColor: Palette.accent,
             backgroundColor: p.chip,
             side: BorderSide(color: sel ? Palette.accent : p.lineStrong),
-            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(999)),
+            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(kRedondeo ? (999) : 0)),
             labelStyle: TextStyle(fontWeight: FontWeight.w700, fontSize: 12.5, color: sel ? p.onAccent : p.text),
             onSelected: (_) => fx.applyPreset(name),
           );
@@ -645,7 +646,7 @@ class _EqPanel extends StatelessWidget {
               Container(
                 margin: const EdgeInsets.only(bottom: 10),
                 padding: const EdgeInsets.all(10),
-                decoration: BoxDecoration(color: p.accentSoft, borderRadius: BorderRadius.circular(10)),
+                decoration: BoxDecoration(color: p.accentSoft, borderRadius: BorderRadius.circular(kRedondeo ? (10) : 0)),
                 child: Text(tr('El motor de audio de este equipo no aceptó el ecualizador. El resto del sonido funciona igual.'),
                     style: TextStyle(fontSize: 12.5, color: p.text, fontWeight: FontWeight.w600)),
               ),
@@ -716,7 +717,7 @@ class _EqPanel extends StatelessWidget {
                   selectedColor: p.primary,
                   backgroundColor: p.chip,
                   side: BorderSide(color: fx.replayGain == v ? p.primary : p.lineStrong),
-                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(999)),
+                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(kRedondeo ? (999) : 0)),
                   labelStyle: TextStyle(
                       fontWeight: FontWeight.w700, fontSize: 12.5, color: fx.replayGain == v ? p.onPrimary : p.text),
                   onSelected: (_) => fx.setReplayGain(v),
@@ -776,7 +777,7 @@ class _SpeedChip extends StatelessWidget {
     return Material(
       color: Colors.transparent,
       child: InkWell(
-        borderRadius: BorderRadius.circular(999),
+        borderRadius: BorderRadius.circular(kRedondeo ? (999) : 0),
         onTap: selected ? null : onTap,
         child: AnimatedContainer(
           duration: kAnimFast,
@@ -784,7 +785,7 @@ class _SpeedChip extends StatelessWidget {
           padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 6),
           decoration: BoxDecoration(
             color: selected ? p.accentSoft : p.chip,
-            borderRadius: BorderRadius.circular(999),
+            borderRadius: BorderRadius.circular(kRedondeo ? (999) : 0),
             border: Border.all(color: selected ? p.accentInk.withValues(alpha: 0.45) : p.lineStrong),
           ),
           child: Row(mainAxisSize: MainAxisSize.min, children: [
@@ -869,9 +870,9 @@ class LinkButton extends StatelessWidget {
       waitDuration: const Duration(milliseconds: 500),
       child: Material(
         color: p.accentSoft,
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(999)),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(kRedondeo ? (999) : 0)),
         child: InkWell(
-          borderRadius: BorderRadius.circular(999),
+          borderRadius: BorderRadius.circular(kRedondeo ? (999) : 0),
           onTap: () => openLink(context, url),
           child: Padding(
             padding: EdgeInsets.symmetric(horizontal: compact ? 10 : 14, vertical: compact ? 6 : 8),
@@ -1166,7 +1167,7 @@ class _SectionTime extends StatelessWidget {
     final end = lyrics.nextSection(start) ?? audio.player.state.duration;
     Widget chip(double k) => Material(
           color: active ? p.accentSoft : p.chip,
-          shape: const StadiumBorder(),
+          shape: (kRedondeo ? const StadiumBorder() : const RoundedRectangleBorder()),
           clipBehavior: Clip.antiAlias,
           child: InkWell(
             onTap: () => audio.seek(start),
@@ -1258,7 +1259,7 @@ Future<void> pickSongsFor(BuildContext context, String playlistId) async {
                 prefixIcon: Icon(Icons.search_rounded, color: p.muted),
                 filled: true,
                 fillColor: p.input,
-                border: OutlineInputBorder(borderRadius: BorderRadius.circular(12), borderSide: BorderSide.none),
+                border: OutlineInputBorder(borderRadius: BorderRadius.circular(kRedondeo ? (12) : 0), borderSide: BorderSide.none),
                 isDense: true,
               ),
             ),
@@ -1272,7 +1273,7 @@ Future<void> pickSongsFor(BuildContext context, String playlistId) async {
                   final already = have.contains(t.path);
                   final on = already || chosen.contains(t.path);
                   return InkWell(
-                    borderRadius: BorderRadius.circular(10),
+                    borderRadius: BorderRadius.circular(kRedondeo ? (10) : 0),
                     onTap: already
                         ? null
                         : () => setS(() {

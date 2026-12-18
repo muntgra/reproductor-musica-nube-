@@ -22,6 +22,7 @@ import '../services/pc_link.dart';
 import 'actions.dart';
 import 'theme.dart';
 import 'widgets.dart';
+import 'esquinas.dart';
 
 /// Lo de adentro de la tarjeta de Ajustes (la tarjeta la pone settings_sheet.dart).
 class PanelPc extends StatelessWidget {
@@ -57,7 +58,7 @@ class AvisoPc extends StatelessWidget {
                     padding: const EdgeInsets.fromLTRB(12, 8, 6, 8),
                     decoration: BoxDecoration(
                       color: const Color(0xFFDC2626).withValues(alpha: p.dark ? 0.16 : 0.08),
-                      borderRadius: BorderRadius.circular(14),
+                      borderRadius: BorderRadius.circular(kRedondeo ? (14) : 0),
                       border: Border.all(color: const Color(0xFFDC2626).withValues(alpha: 0.35)),
                     ),
                     child: Row(children: [
@@ -142,7 +143,7 @@ class _EnLaPc extends StatelessWidget {
           _Aviso(palette: p, texto: tr('Todavía no hay ningún celular conectado.'))
         else
           Container(
-            decoration: BoxDecoration(color: p.input, borderRadius: BorderRadius.circular(14), border: Border.all(color: p.line)),
+            decoration: BoxDecoration(color: p.input, borderRadius: BorderRadius.circular(kRedondeo ? (14) : 0), border: Border.all(color: p.line)),
             child: Column(children: [
               for (final (i, a) in c.aparatos.indexed) ...[
                 if (i > 0) Divider(height: 1, indent: 56, color: p.line),
@@ -228,7 +229,7 @@ class _PanelCodigoState extends State<_PanelCodigo> {
           padding: const EdgeInsets.all(14),
           decoration: BoxDecoration(
             color: Colors.white,
-            borderRadius: BorderRadius.circular(20),
+            borderRadius: BorderRadius.circular(kRedondeo ? (20) : 0),
             boxShadow: [BoxShadow(color: Palette.accent.withValues(alpha: 0.25), blurRadius: 30, spreadRadius: -6)],
           ),
           child: SizedBox(
@@ -253,7 +254,7 @@ class _PanelCodigoState extends State<_PanelCodigo> {
       const SizedBox(height: 8),
       Container(
         padding: const EdgeInsets.symmetric(vertical: 10),
-        decoration: BoxDecoration(color: p.accentSoft, borderRadius: BorderRadius.circular(16)),
+        decoration: BoxDecoration(color: p.accentSoft, borderRadius: BorderRadius.circular(kRedondeo ? (16) : 0)),
         child: Center(
           child: Text(
             vigente ? '${c.codigo!.substring(0, 3)} ${c.codigo!.substring(3)}' : '— — —',
@@ -300,7 +301,7 @@ class _FilaAparato extends StatelessWidget {
         Container(
           width: 32,
           height: 32,
-          decoration: BoxDecoration(color: p.accentSoft, borderRadius: BorderRadius.circular(9)),
+          decoration: BoxDecoration(color: p.accentSoft, borderRadius: BorderRadius.circular(kRedondeo ? (9) : 0)),
           child: Icon(Icons.smartphone_rounded, size: 18, color: p.accentInk),
         ),
         const SizedBox(width: 12),
@@ -362,7 +363,7 @@ class _EnElCelular extends StatelessWidget {
         Container(
           width: 36,
           height: 36,
-          decoration: BoxDecoration(color: p.accentSoft, borderRadius: BorderRadius.circular(10)),
+          decoration: BoxDecoration(color: p.accentSoft, borderRadius: BorderRadius.circular(kRedondeo ? (10) : 0)),
           child: Icon(Icons.desktop_windows_rounded, size: 19, color: p.accentInk),
         ),
         const SizedBox(width: 12),
@@ -444,7 +445,7 @@ VoidCallback _esperando(BuildContext context, String texto) {
         child: Center(
           child: Container(
             padding: const EdgeInsets.fromLTRB(22, 18, 22, 18),
-            decoration: BoxDecoration(color: p.card, borderRadius: BorderRadius.circular(18)),
+            decoration: BoxDecoration(color: p.card, borderRadius: BorderRadius.circular(kRedondeo ? (18) : 0)),
             child: Row(mainAxisSize: MainAxisSize.min, children: [
               SizedBox(width: 20, height: 20, child: CircularProgressIndicator(strokeWidth: 2.4, color: p.accentInk)),
               const SizedBox(width: 14),
@@ -521,7 +522,7 @@ class _EscanerState extends State<_Escaner> {
             width: lado,
             height: lado,
             decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(28),
+              borderRadius: BorderRadius.circular(kRedondeo ? (28) : 0),
               border: Border.all(color: Colors.white, width: 4),
               boxShadow: const [BoxShadow(color: Color(0x6638BDF8), blurRadius: 40, spreadRadius: 2)],
             ),
@@ -638,7 +639,7 @@ class _PanelBuscarState extends State<_PanelBuscar> {
         )
       else
         Container(
-          decoration: BoxDecoration(color: p.input, borderRadius: BorderRadius.circular(14), border: Border.all(color: p.line)),
+          decoration: BoxDecoration(color: p.input, borderRadius: BorderRadius.circular(kRedondeo ? (14) : 0), border: Border.all(color: p.line)),
           child: Column(children: [
             for (final (i, pc) in _pcs!.indexed) ...[
               if (i > 0) Divider(height: 1, indent: 56, color: p.line),
@@ -734,10 +735,10 @@ InputDecoration _deco(Palette p, String hint, String? error) => InputDecoration(
       filled: true,
       fillColor: p.input,
       hintStyle: TextStyle(color: p.faint),
-      enabledBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(12), borderSide: BorderSide(color: p.lineStrong)),
-      focusedBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(12), borderSide: BorderSide(color: Palette.accent, width: 1.5)),
-      errorBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(12), borderSide: const BorderSide(color: Color(0xFFDC2626))),
-      focusedErrorBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(12), borderSide: const BorderSide(color: Color(0xFFDC2626), width: 1.5)),
+      enabledBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(kRedondeo ? (12) : 0), borderSide: BorderSide(color: p.lineStrong)),
+      focusedBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(kRedondeo ? (12) : 0), borderSide: BorderSide(color: Palette.accent, width: 1.5)),
+      errorBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(kRedondeo ? (12) : 0), borderSide: const BorderSide(color: Color(0xFFDC2626))),
+      focusedErrorBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(kRedondeo ? (12) : 0), borderSide: const BorderSide(color: Color(0xFFDC2626), width: 1.5)),
     );
 
 class _Interruptor extends StatelessWidget {

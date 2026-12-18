@@ -31,6 +31,7 @@ import '../i18n.dart';
 import '../core.dart';
 import 'pc_link.dart';
 import '../ui/theme.dart';
+import '../ui/esquinas.dart';
 
 class DesktopTray with WindowListener, TrayListener {
   DesktopTray._();
@@ -165,7 +166,7 @@ class DesktopTray with WindowListener, TrayListener {
       builder: (c) => AlertDialog(
         backgroundColor: p.card,
         surfaceTintColor: Colors.transparent,
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(kRedondeo ? (20) : 0)),
         title: Text(tr('La música sigue sonando'),
             style: TextStyle(fontWeight: FontWeight.w800, color: p.strong, fontSize: 20)),
         content: ConstrainedBox(

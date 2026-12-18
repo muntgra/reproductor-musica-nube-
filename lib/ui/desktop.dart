@@ -55,6 +55,7 @@ import 'section_icons.dart';
 import 'theme.dart';
 import 'widgets.dart';
 import 'nube_style.dart';
+import 'esquinas.dart';
 
 enum Section { home, songs, albums, artists, genres, folders, favorites, recent, mostPlayed, recentlyAdded, audios, playlist }
 
@@ -495,31 +496,34 @@ class _Sidebar extends StatelessWidget {
             cursor: SystemMouseCursors.click,
             child: AnimatedContainer(
               duration: const Duration(milliseconds: 140),
-              margin: const EdgeInsets.symmetric(vertical: 1),
-              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
+              margin: EdgeInsets.zero,
+              padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 10),
               decoration: BoxDecoration(
-                // (Nube, estilo Apple Music: la sección elegida, con fondo gris; los íconos, siempre rojos)
-                color: inSection ? (p.dark ? const Color(0xFF3A3A3C) : const Color(0xFFE3E3E8)) : (hover ? (p.dark ? const Color(0xFF2C2C2E) : const Color(0xFFEBEBEF)) : Colors.transparent),
-                borderRadius: BorderRadius.circular(8),
+                // (Nube, rediseño «Metro»: la sección elegida es un bloque macizo
+                // del color de acento —que cambia con la canción— con letras
+                // blancas, como la selección de Windows Phone; al pasar el mouse,
+                // apenas teñido)
+                color: inSection ? metroBloque(Palette.accent) : (hover ? Palette.accent.withValues(alpha: 0.08) : Colors.transparent),
+                borderRadius: BorderRadius.circular(kRedondeo ? (8) : 0),
                 border: Border.all(color: Colors.transparent),
               ),
               child: Row(children: [
-                NavIcon(icon: icon, active: inSection, hover: hover, size: 20, color: Palette.accent),
+                NavIcon(icon: icon, active: inSection, hover: hover, size: 20, color: inSection ? Colors.white : Palette.accent),
                 const SizedBox(width: 12),
                 Expanded(
                   child: Text(label,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: TextStyle(
-                          fontWeight: sel || inSection ? FontWeight.w600 : FontWeight.w500,
-                          fontSize: 14,
-                          color: p.strong)),
+                          fontWeight: sel || inSection ? FontWeight.w600 : FontWeight.w400,
+                          fontSize: 15,
+                          color: inSection ? Colors.white : p.strong)),
                 ),
                 Text(hover && keyHint.isNotEmpty ? keyHint : (count < 0 ? '' : '$count'),
                     style: TextStyle(
                         fontSize: 12,
-                        fontWeight: FontWeight.w700,
-                        color: p.faint,
+                        fontWeight: FontWeight.w600,
+                        color: inSection ? Colors.white.withValues(alpha: 0.75) : p.faint,
                         fontFeatures: const [FontFeature.tabularFigures()])),
               ]),
             ),
@@ -530,11 +534,13 @@ class _Sidebar extends StatelessWidget {
 
     // (Nube, estilo Apple Music: barra lateral gris clarito, pegada al borde, con una línea finita)
     return Container(
-      width: 264,
-      decoration: barraApple(p, derecha: true, fondo: p.dark ? const Color(0xFF161618) : const Color(0xFFF5F5F7)),
-      padding: const EdgeInsets.fromLTRB(16, 18, 16, 14),
+      width: 272,
+      // (Nube, rediseño «Metro»: barra blanca; las secciones van de borde a
+      // borde y la elegida es un bloque del color de acento)
+      decoration: barraApple(p, derecha: true, fondo: p.bg),
+      padding: const EdgeInsets.fromLTRB(0, 18, 0, 14),
       child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-        Row(children: [
+        Padding(padding: const EdgeInsets.symmetric(horizontal: 16), child: Row(children: [
           AppLogo(size: 54, onTap: () => openSettings(context)),
           const SizedBox(width: 12),
           Expanded(
@@ -565,9 +571,9 @@ class _Sidebar extends StatelessWidget {
             icon: Icon(Icons.settings_rounded, color: p.muted),
             onPressed: () => openSettings(context),
           ),
-        ]),
+        ])),
         const SizedBox(height: 20),
-        _SearchBox(palette: p),
+        Padding(padding: const EdgeInsets.symmetric(horizontal: 16), child: _SearchBox(palette: p)),
         const SizedBox(height: 22),
         Expanded(
           child: ScrollConfiguration(
@@ -575,14 +581,14 @@ class _Sidebar extends StatelessWidget {
             child: ListView(padding: EdgeInsets.zero, children: [
               item(Section.home, Icons.home_rounded, tr('Inicio'), -1, 'Ctrl+0'),
               const SizedBox(height: 16),
-              Padding(padding: const EdgeInsets.only(left: 4, bottom: 6), child: Text(tr('LIBRERÍA'), style: labelStyle(p))),
+              Padding(padding: const EdgeInsets.fromLTRB(20, 0, 20, 6), child: Text(tr('LIBRERÍA').toLowerCase(), style: metroEtiqueta(p))),
               item(Section.songs, Icons.music_note_rounded, tr('Canciones'), library.tracks.length, 'Ctrl+1'),
               item(Section.albums, Icons.album_rounded, tr('Álbumes'), library.albums.length, 'Ctrl+2'),
               item(Section.artists, Icons.mic_external_on_rounded, tr('Artistas'), library.artists.length, 'Ctrl+3'),
               item(Section.genres, Icons.style_rounded, tr('Géneros'), library.genres.length, 'Ctrl+4'),
               item(Section.folders, Icons.folder_rounded, tr('Carpetas'), library.folders.length, 'Ctrl+5'),
               const SizedBox(height: 16),
-              Padding(padding: const EdgeInsets.only(left: 4, bottom: 6), child: Text(tr('PLAYLISTS'), style: labelStyle(p))),
+              Padding(padding: const EdgeInsets.fromLTRB(20, 0, 20, 6), child: Text(tr('PLAYLISTS').toLowerCase(), style: metroEtiqueta(p))),
               item(Section.favorites, Icons.favorite_rounded, tr('Favoritas'), userData.favTracks(library).length, 'Ctrl+6'),
               item(Section.recent, Icons.history_rounded, tr('Recientes'), userData.recent(library).length, 'Ctrl+7'),
               item(Section.mostPlayed, Icons.trending_up_rounded, tr('Más escuchadas'), userData.mostPlayed(library).length, 'Ctrl+8'),
@@ -595,7 +601,7 @@ class _Sidebar extends StatelessWidget {
               Row(children: [
                 Expanded(
                   child: Padding(
-                      padding: const EdgeInsets.only(left: 4), child: Text(tr('MIS PLAYLISTS'), style: labelStyle(p))),
+                      padding: const EdgeInsets.only(left: 20), child: Text(tr('MIS PLAYLISTS').toLowerCase(), style: metroEtiqueta(p))),
                 ),
                 IconButton(
                   visualDensity: VisualDensity.compact,
@@ -606,7 +612,7 @@ class _Sidebar extends StatelessWidget {
               ]),
               if (userData.playlists.isEmpty)
                 Padding(
-                  padding: const EdgeInsets.fromLTRB(6, 2, 6, 8),
+                  padding: const EdgeInsets.fromLTRB(20, 2, 20, 8),
                   child: Text(tr('Creá listas con el + o desde el menú de cualquier canción.'),
                       style: TextStyle(fontSize: 12, color: p.faint, fontWeight: FontWeight.w500)),
                 ),
@@ -616,7 +622,8 @@ class _Sidebar extends StatelessWidget {
             ]),
           ),
         ),
-        if (library.scanning) ...[
+        if (library.scanning)
+          Padding(padding: const EdgeInsets.symmetric(horizontal: 16), child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
           Text(
               library.scanTotal == 0
                   ? tr('Buscando música…')
@@ -624,7 +631,7 @@ class _Sidebar extends StatelessWidget {
               style: TextStyle(fontSize: 12, color: p.muted, fontWeight: FontWeight.w600)),
           const SizedBox(height: 6),
           ClipRRect(
-            borderRadius: BorderRadius.circular(4),
+            borderRadius: BorderRadius.circular(kRedondeo ? (4) : 0),
             child: LinearProgressIndicator(
               value: library.scanTotal == 0 ? null : library.scanDone / library.scanTotal,
               minHeight: 3,
@@ -633,9 +640,9 @@ class _Sidebar extends StatelessWidget {
             ),
           ),
           const SizedBox(height: 14),
-        ],
+          ])),
         // La nube: compartiendo o no, y cuántos celulares escuchan
-        EstadoNube(onTap: () => openSettings(context)),
+        Padding(padding: const EdgeInsets.symmetric(horizontal: 16), child: EstadoNube(onTap: () => openSettings(context))),
       ]),
     );
   }
@@ -669,7 +676,7 @@ class _SearchBox extends StatelessWidget {
                     padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
                     decoration: BoxDecoration(
                         color: p.dark ? const Color(0xFF1E293B) : const Color(0xFFE2E8F0),
-                        borderRadius: BorderRadius.circular(5)),
+                        borderRadius: BorderRadius.circular(kRedondeo ? (5) : 0)),
                     child: Text('Ctrl F',
                         style: TextStyle(fontSize: 10, fontWeight: FontWeight.w800, color: p.muted)),
                   ),
@@ -682,9 +689,9 @@ class _SearchBox extends StatelessWidget {
               ),
         contentPadding: const EdgeInsets.symmetric(vertical: 12),
         enabledBorder: OutlineInputBorder(
-            borderRadius: BorderRadius.circular(12), borderSide: BorderSide(color: p.lineStrong)),
+            borderRadius: BorderRadius.circular(kRedondeo ? (12) : 0), borderSide: BorderSide(color: p.lineStrong)),
         focusedBorder: OutlineInputBorder(
-            borderRadius: BorderRadius.circular(12), borderSide: BorderSide(color: Palette.accent, width: 1.5)),
+            borderRadius: BorderRadius.circular(kRedondeo ? (12) : 0), borderSide: BorderSide(color: Palette.accent, width: 1.5)),
       ),
     );
   }
@@ -929,7 +936,7 @@ class _SearchMatches extends StatelessWidget {
                 padding: const EdgeInsets.fromLTRB(5, 5, 12, 5),
                 decoration: BoxDecoration(
                   color: h ? p.cardHover : p.card,
-                  borderRadius: BorderRadius.circular(12),
+                  borderRadius: BorderRadius.circular(kRedondeo ? (12) : 0),
                   border: Border.all(color: h ? p.lineStrong : p.line),
                 ),
                 child: Row(mainAxisSize: MainAxisSize.min, children: [
@@ -998,10 +1005,10 @@ class _PageHeader extends StatelessWidget {
         Expanded(
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
             if (desktopNav.stack.isNotEmpty || desktopNav.query.isNotEmpty) const _BackLink(),
-            Text(kind, style: labelStyle(p)),
-            const SizedBox(height: 6),
-            MarqueeText(title,
-                style: TextStyle(fontSize: 34, fontWeight: FontWeight.w800, letterSpacing: -0.8, color: p.strong)),
+            // (Nube, «Metro»: rótulo en el color de acento y título grande, finito y en minúscula)
+            Text(kind, style: labelStyle(p).copyWith(color: p.accentInk, letterSpacing: 2)),
+            const SizedBox(height: 2),
+            MarqueeText(title.toLowerCase(), style: metroTitulo(p, size: 54)),
             const SizedBox(height: 4),
             Text(subtitle, style: TextStyle(fontSize: 13.5, fontWeight: FontWeight.w600, color: p.muted)),
           ]),
@@ -1103,7 +1110,7 @@ class _DetailHeader extends StatelessWidget {
         Row(crossAxisAlignment: CrossAxisAlignment.end, children: [
           Container(
             decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(d.round ? 200 : 18),
+              borderRadius: BorderRadius.circular(kRedondeo ? (d.round ? 200 : 18) : 0),
               boxShadow: [
                 BoxShadow(
                     color: Colors.black.withValues(alpha: p.dark ? 0.55 : 0.2),
@@ -1116,11 +1123,10 @@ class _DetailHeader extends StatelessWidget {
           const SizedBox(width: 28),
           Expanded(
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Text(d.kind, style: labelStyle(p)),
-              const SizedBox(height: 8),
-              MarqueeText(d.title,
-                  style: TextStyle(
-                      fontSize: 40, height: 1.1, fontWeight: FontWeight.w800, letterSpacing: -1, color: p.strong)),
+              Text(d.kind, style: labelStyle(p).copyWith(color: p.accentInk, letterSpacing: 2)),
+              const SizedBox(height: 4),
+              // (Nube, «Metro»: título grande y finito)
+              MarqueeText(d.title, style: metroTitulo(p, size: 52)),
               const SizedBox(height: 10),
               Text(d.subtitle,
                   maxLines: 1,
@@ -1235,7 +1241,7 @@ class _ViewToolbarState extends State<_ViewToolbar> {
               filled: true,
               fillColor: p.input,
               contentPadding: EdgeInsets.zero,
-              border: OutlineInputBorder(borderRadius: BorderRadius.circular(10), borderSide: BorderSide.none),
+              border: OutlineInputBorder(borderRadius: BorderRadius.circular(kRedondeo ? (10) : 0), borderSide: BorderSide.none),
             ),
           ),
         ),
@@ -1267,7 +1273,7 @@ class _ViewToolbarState extends State<_ViewToolbar> {
             padding: const EdgeInsets.symmetric(horizontal: 12),
             decoration: BoxDecoration(
               color: p.chip,
-              borderRadius: BorderRadius.circular(10),
+              borderRadius: BorderRadius.circular(kRedondeo ? (10) : 0),
               border: Border.all(color: p.lineStrong),
             ),
             child: Row(mainAxisSize: MainAxisSize.min, children: [
@@ -1456,7 +1462,7 @@ class _TrackTableState extends State<TrackTable> {
                     proxyDecorator: (child, _, __) => Material(
                       color: p.card,
                       elevation: 8,
-                      borderRadius: BorderRadius.circular(10),
+                      borderRadius: BorderRadius.circular(kRedondeo ? (10) : 0),
                       child: child,
                     ),
                     itemBuilder: (context, i) => SizedBox(
@@ -1606,7 +1612,7 @@ class _TrackRow extends StatelessWidget {
                 duration: const Duration(milliseconds: 110),
                 decoration: BoxDecoration(
                   color: cur ? p.accentSoft : (hover ? p.chip : Colors.transparent),
-                  borderRadius: BorderRadius.circular(10),
+                  borderRadius: BorderRadius.circular(kRedondeo ? (10) : 0),
                 ),
                 child: Row(children: [
                   SizedBox(
@@ -1692,7 +1698,7 @@ class _TrackRow extends StatelessWidget {
                       child: Container(
                         padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2),
                         decoration: BoxDecoration(
-                          borderRadius: BorderRadius.circular(6),
+                          borderRadius: BorderRadius.circular(kRedondeo ? (6) : 0),
                           border: Border.all(color: p.lineStrong),
                         ),
                         child: Text(t.format,
@@ -1849,7 +1855,7 @@ void _infoDialog(BuildContext context, Track t) {
     builder: (ctx) => Dialog(
       backgroundColor: p.card,
       surfaceTintColor: Colors.transparent,
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20), side: BorderSide(color: p.lineStrong)),
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(kRedondeo ? (20) : 0), side: BorderSide(color: p.lineStrong)),
       child: ConstrainedBox(
         constraints: const BoxConstraints(maxWidth: 620),
         child: Padding(
@@ -2103,7 +2109,7 @@ class _MediaCard extends StatelessWidget {
             padding: const EdgeInsets.all(12),
             decoration: BoxDecoration(
               color: h ? p.cardHover : p.card,
-              borderRadius: BorderRadius.circular(18),
+              borderRadius: BorderRadius.circular(kRedondeo ? (18) : 0),
               border: Border.all(color: h ? p.lineStrong : p.line),
               boxShadow: h
                   ? [BoxShadow(color: Colors.black.withValues(alpha: p.dark ? 0.4 : 0.1), blurRadius: 20, offset: const Offset(0, 8))]
@@ -2125,10 +2131,10 @@ class _MediaCard extends StatelessWidget {
                         offset: h ? Offset.zero : const Offset(0, 0.25),
                         child: Material(
                           color: Palette.accent,
-                          shape: const CircleBorder(),
+                          shape: (kRedondeo ? const CircleBorder() : const RoundedRectangleBorder()),
                           elevation: 6,
                           child: InkWell(
-                            customBorder: const CircleBorder(),
+                            customBorder: (kRedondeo ? const CircleBorder() : const RoundedRectangleBorder()),
                             onTap: onPlay,
                             child: SizedBox(
                               width: 46,
@@ -2210,13 +2216,13 @@ class _FoldersListState extends State<_FoldersList> {
                       child: Container(
                         padding: const EdgeInsets.symmetric(horizontal: 12),
                         decoration: BoxDecoration(
-                            color: h ? p.chip : Colors.transparent, borderRadius: BorderRadius.circular(12)),
+                            color: h ? p.chip : Colors.transparent, borderRadius: BorderRadius.circular(kRedondeo ? (12) : 0)),
                         child: Row(children: [
                           Container(
                             width: 44,
                             height: 44,
                             decoration:
-                                BoxDecoration(color: p.accentSoft, borderRadius: BorderRadius.circular(12)),
+                                BoxDecoration(color: p.accentSoft, borderRadius: BorderRadius.circular(kRedondeo ? (12) : 0)),
                             child: Icon(Icons.folder_rounded, color: p.accentInk),
                           ),
                           const SizedBox(width: 14),
@@ -2281,14 +2287,17 @@ class _PlayerBar extends StatelessWidget {
           child: Container(
           height: 88,
           decoration: barraApple(p, arriba: true),
-          padding: const EdgeInsets.symmetric(horizontal: 20),
+          // (Nube, «Metro»: la carátula pegada al borde izquierdo, de alto completo)
+          padding: const EdgeInsets.only(right: 20),
           child: Row(children: [
             // ── Izquierda: lo que suena
             Expanded(
               flex: 3,
               child: t == null
-                  ? Text(tr('Elegí una canción para empezar  •  Espacio reproduce todo'),
-                      style: TextStyle(color: p.muted, fontWeight: FontWeight.w600, fontSize: 13))
+                  ? Padding(
+                      padding: const EdgeInsets.only(left: 20),
+                      child: Text(tr('Elegí una canción para empezar  •  Espacio reproduce todo'),
+                          style: TextStyle(color: p.muted, fontWeight: FontWeight.w600, fontSize: 13)))
                   : Row(children: [
                       // TODA la zona (carátula, título, hasta el corazón) abre el
                       // reproductor grande con un clic; antes sólo la carátula.
@@ -2312,22 +2321,22 @@ class _PlayerBar extends StatelessWidget {
                               cursor: SystemMouseCursors.click,
                               child: AnimatedContainer(
                                 duration: const Duration(milliseconds: 160),
-                                padding: const EdgeInsets.all(6),
+                                padding: EdgeInsets.zero,
                                 decoration: BoxDecoration(
                                   color: h ? p.chip : Colors.transparent,
-                                  borderRadius: BorderRadius.circular(14),
+                                  borderRadius: BorderRadius.circular(kRedondeo ? (14) : 0),
                                 ),
                                 child: Row(children: [
                                   Stack(children: [
                                     Hero(
                                         tag: 'cover',
-                                        child: CoverArt(path: t.coverPath, seed: t.coverSeed, size: 62, radius: 10)),
+                                        child: CoverArt(path: t.coverPath, seed: t.coverSeed, size: 87, radius: 10)),
                                     if (h)
                                       Container(
-                                        width: 62,
-                                        height: 62,
+                                        width: 87,
+                                        height: 87,
                                         decoration: BoxDecoration(
-                                            color: const Color(0x88000000), borderRadius: BorderRadius.circular(10)),
+                                            color: const Color(0x88000000), borderRadius: BorderRadius.circular(kRedondeo ? (10) : 0)),
                                         child: const Icon(Icons.open_in_full_rounded, color: Colors.white, size: 22),
                                       ),
                                   ]),
@@ -2356,7 +2365,7 @@ class _PlayerBar extends StatelessWidget {
                                           padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 1),
                                           decoration: BoxDecoration(
                                             color: p.accentSoft,
-                                            borderRadius: BorderRadius.circular(5),
+                                            borderRadius: BorderRadius.circular(kRedondeo ? (5) : 0),
                                           ),
                                           child: Text(t.format,
                                               style: TextStyle(
@@ -2401,13 +2410,14 @@ class _PlayerBar extends StatelessWidget {
                         stream: audio.player.stream.playing,
                         builder: (context, snap) {
                           final playing = snap.data ?? audio.isPlaying;
-                          return Tooltip(
+                          // (Nube, «Metro»: botón cuadrado macizo del color de la carátula)
+                          return ListenableBuilder(listenable: accentCtl, builder: (context, _) => Tooltip(
                             message: playing ? tr('Pausa  (Espacio)') : tr('Reproducir  (Espacio)'),
                             child: Material(
-                              color: p.primary,
-                              shape: const CircleBorder(),
+                              color: metroBloque(Palette.accent),
+                              shape: (kRedondeo ? const CircleBorder() : const RoundedRectangleBorder()),
                               child: InkWell(
-                                customBorder: const CircleBorder(),
+                                customBorder: (kRedondeo ? const CircleBorder() : const RoundedRectangleBorder()),
                                 canRequestFocus: false,
                                 onTap: () {
                                   if (audio.current == null && library.tracks.isNotEmpty) {
@@ -2417,13 +2427,13 @@ class _PlayerBar extends StatelessWidget {
                                   }
                                 },
                                 child: SizedBox(
-                                  width: 44,
-                                  height: 44,
-                                  child: PlayPauseIcon(playing: playing, size: 28, color: p.onPrimary),
+                                  width: 48,
+                                  height: 48,
+                                  child: PlayPauseIcon(playing: playing, size: 28, color: Colors.white),
                                 ),
                               ),
                             ),
-                          );
+                          ));
                         },
                       ),
                       const SizedBox(width: 12),
@@ -2540,7 +2550,7 @@ class _BarIcon extends StatelessWidget {
               // demás botones que se prenden (ToggleIconButton).
               decoration: BoxDecoration(
                 color: active ? toggleColors(p).$1 : (h ? p.chip : Colors.transparent),
-                shape: BoxShape.circle,
+                shape: (kRedondeo ? BoxShape.circle : BoxShape.rectangle),
               ),
               child: Center(
                 child: AppIcon(icon, size: size, color: active ? toggleColors(p).$2 : (h ? p.strong : p.muted)),

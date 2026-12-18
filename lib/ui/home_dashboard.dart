@@ -38,6 +38,10 @@ import 'theme.dart';
 import 'widgets.dart';
 import 'year_summary_view.dart';
 import 'section_icons.dart';
+import 'esquinas.dart';
+import 'now_playing.dart';
+import 'settings_sheet.dart';
+import '../services/pc_link.dart';
 
 // ── PREFERENCIAS DEL INICIO ──────────────────────────────────────────────────
 
@@ -175,10 +179,13 @@ class HomeDashboard extends StatelessWidget {
     final rediscover = _rediscover();
 
     final sections = <Widget>[
-      _Greeting(wide: wide, pad: pad),
+      // (Nube, rediseño «Metro»: encabezado grande y finito + mosaicos; el
+      // inicio anterior queda detrás de kInicioMetro)
+      if (kInicioMetro) _MetroCabecera(wide: wide, pad: pad) else _Greeting(wide: wide, pad: pad),
+      if (kInicioMetro && vis('hero')) _MetroMosaicos(wide: wide, pad: pad),
       // "Tu año en música": sólo en diciembre / primera quincena de enero.
       YearSummaryBanner(pad: pad),
-      if (vis('hero')) Padding(padding: EdgeInsets.symmetric(horizontal: pad), child: _Hero(wide: wide)),
+      if (!kInicioMetro && vis('hero')) Padding(padding: EdgeInsets.symmetric(horizontal: pad), child: _Hero(wide: wide)),
       if (vis('added') && added.isNotEmpty)
         _Row(
           title: tr('Agregadas recientemente'),
@@ -463,7 +470,7 @@ class _GradientTileState extends State<GradientTile> {
           child: Container(
             clipBehavior: Clip.antiAlias,
             decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(widget.radius),
+              borderRadius: BorderRadius.circular(kRedondeo ? (widget.radius) : 0),
               gradient: LinearGradient(
                 begin: Alignment.topLeft,
                 end: Alignment.bottomRight,
@@ -650,7 +657,7 @@ class MixCard extends StatelessWidget {
           Row(children: [
             Container(
               padding: const EdgeInsets.all(6),
-              decoration: BoxDecoration(color: Colors.white.withValues(alpha: 0.2), borderRadius: BorderRadius.circular(9)),
+              decoration: BoxDecoration(color: Colors.white.withValues(alpha: 0.2), borderRadius: BorderRadius.circular(kRedondeo ? (9) : 0)),
               child: Icon(Icons.today_rounded, color: Colors.white, size: wide ? 20 : 17),
             ),
             const Spacer(),
@@ -674,7 +681,7 @@ class MixCard extends StatelessWidget {
                     left: i * c * 0.42,
                     child: Container(
                       decoration: BoxDecoration(
-                        borderRadius: BorderRadius.circular(12),
+                        borderRadius: BorderRadius.circular(kRedondeo ? (12) : 0),
                         boxShadow: const [BoxShadow(color: Color(0x55000000), blurRadius: 10, offset: Offset(0, 4))],
                       ),
                       child: CoverArt(path: covers[i].coverPath, seed: covers[i].coverSeed, size: c, radius: 12),
@@ -685,10 +692,10 @@ class MixCard extends StatelessWidget {
             const Spacer(),
             Material(
               color: Colors.white,
-              shape: const CircleBorder(),
+              shape: (kRedondeo ? const CircleBorder() : const RoundedRectangleBorder()),
               elevation: 4,
               child: InkWell(
-                customBorder: const CircleBorder(),
+                customBorder: (kRedondeo ? const CircleBorder() : const RoundedRectangleBorder()),
                 onTap: tracks.isEmpty ? null : () => audio.playTracks(tracks, 0),
                 child: Padding(
                   padding: EdgeInsets.all(wide ? 12 : 9),
@@ -725,7 +732,7 @@ class _Row extends StatelessWidget {
   Widget build(BuildContext context) {
     final p = pal(context);
     return Padding(
-      padding: const EdgeInsets.only(top: 22),
+      padding: const EdgeInsets.only(top: 30),
       child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
         Padding(
           padding: EdgeInsets.fromLTRB(pad, 0, pad - 8, 10),
@@ -737,13 +744,16 @@ class _Row extends StatelessWidget {
                   behavior: HitTestBehavior.opaque,
                   onTap: onSeeAll,
                   child: Row(mainAxisSize: MainAxisSize.min, children: [
+                    // (Nube, rediseño «Metro»: título en minúscula, grande y finito)
                     Flexible(
-                      child: Text(title,
+                      child: Text(kInicioMetro ? title.toLowerCase() : title,
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
-                          style: TextStyle(fontSize: 22, fontWeight: FontWeight.w800, letterSpacing: -0.5, color: p.strong)),
+                          style: kInicioMetro
+                              ? metroEtiqueta(p, size: 30).copyWith(color: p.strong)
+                              : TextStyle(fontSize: 22, fontWeight: FontWeight.w800, letterSpacing: -0.5, color: p.strong)),
                     ),
-                    if (onSeeAll != null) Icon(Icons.chevron_right_rounded, size: 26, color: p.faint),
+                    if (onSeeAll != null) Icon(Icons.chevron_right_rounded, size: 26, color: Palette.accent),
                   ]),
                 ),
                 if (subtitle != null)
@@ -758,7 +768,7 @@ class _Row extends StatelessWidget {
             scrollDirection: Axis.horizontal,
             padding: EdgeInsets.symmetric(horizontal: pad),
             itemCount: children.length,
-            separatorBuilder: (_, __) => const SizedBox(width: 14),
+            separatorBuilder: (_, __) => const SizedBox(width: kInicioMetro ? 6 : 14),
             itemBuilder: (_, i) => children[i],
           ),
         ),
@@ -813,10 +823,11 @@ class _CoverItemState extends State<_CoverItem> {
               child: Stack(children: [
                 Container(
                   decoration: BoxDecoration(
-                    borderRadius: BorderRadius.circular(16),
+                    borderRadius: BorderRadius.circular(kRedondeo ? (16) : 0),
                     boxShadow: [
-                      BoxShadow(
-                          color: Colors.black.withValues(alpha: p.dark ? 0.4 : 0.12), blurRadius: 14, offset: const Offset(0, 6)),
+                      if (!kInicioMetro)
+                        BoxShadow(
+                            color: Colors.black.withValues(alpha: p.dark ? 0.4 : 0.12), blurRadius: 14, offset: const Offset(0, 6)),
                     ],
                   ),
                   child: CoverArt(path: widget.coverPath, seed: widget.seed, size: s, radius: 16),
@@ -829,7 +840,7 @@ class _CoverItemState extends State<_CoverItem> {
                       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
                       decoration: BoxDecoration(
                         color: Colors.black.withValues(alpha: 0.55),
-                        borderRadius: BorderRadius.circular(999),
+                        borderRadius: BorderRadius.circular(kRedondeo ? (999) : 0),
                       ),
                       child: Text('#${widget.rank}',
                           style: const TextStyle(color: Colors.white, fontSize: 12, fontWeight: FontWeight.w800)),
@@ -841,7 +852,7 @@ class _CoverItemState extends State<_CoverItem> {
                     bottom: 8,
                     child: Container(
                       padding: const EdgeInsets.all(6),
-                      decoration: BoxDecoration(color: Palette.accent, borderRadius: BorderRadius.circular(999)),
+                      decoration: BoxDecoration(color: Palette.accent, borderRadius: BorderRadius.circular(kRedondeo ? (999) : 0)),
                       child: PlayingBars(playing: audio.isPlaying, color: Colors.white),
                     ),
                   ),
@@ -854,7 +865,7 @@ class _CoverItemState extends State<_CoverItem> {
                     duration: kAnimFast,
                     child: Container(
                       padding: const EdgeInsets.all(7),
-                      decoration: BoxDecoration(color: Palette.accent, shape: BoxShape.circle, boxShadow: const [
+                      decoration: BoxDecoration(color: Palette.accent, shape: (kRedondeo ? BoxShape.circle : BoxShape.rectangle), boxShadow: const [
                         BoxShadow(color: Color(0x55000000), blurRadius: 8, offset: Offset(0, 3)),
                       ]),
                       child: Icon(Icons.play_arrow_rounded, color: p.onAccent, size: 22),
@@ -866,7 +877,7 @@ class _CoverItemState extends State<_CoverItem> {
             const SizedBox(height: 8),
             MarqueeText(widget.title,
                 active: _h || widget.playing,
-                style: TextStyle(fontSize: 14, fontWeight: FontWeight.w700, color: widget.playing ? p.accentInk : p.strong)),
+                style: TextStyle(fontSize: 14, fontWeight: kInicioMetro ? FontWeight.w500 : FontWeight.w700, color: widget.playing ? p.accentInk : p.strong)),
             const SizedBox(height: 1),
             Text(widget.subtitle,
                 maxLines: 1,
@@ -1155,6 +1166,526 @@ class _RevealState extends State<_Reveal> with SingleTickerProviderStateMixin {
               offset: Offset(0, 26 * (1 - v)),
               child: Transform.scale(scale: 0.98 + 0.02 * v, alignment: Alignment.topCenter, child: c),
             ),
+          );
+        },
+      );
+}
+
+// ═══════════════════════════════════════════════════════════════════════════
+//  INICIO «METRO» (Música JB Nube)
+// ═══════════════════════════════════════════════════════════════════════════
+//
+// Rediseño pedido por Javier: mosaicos cuadrados, macizos y PEGADOS entre sí,
+// de distintos tamaños, como la pantalla de inicio de Windows Phone, con la
+// limpieza (fondo blanco, título grande) de Apple Music.
+//
+// Cómo funciona:
+//  • _MetroMosaicos arma una lista de mosaicos (_Pieza: ancho × alto en
+//    celdas) y los acomoda con "primer hueco libre" en una grilla de N
+//    columnas (N sale del ancho disponible). Los de 1×1 rellenan los huecos.
+//  • El color de los mosaicos sale del ACENTO (metroBloque en theme.dart), que
+//    sigue a la carátula que suena: al cambiar de canción, el inicio entero
+//    cambia de color, con transición suave.
+//  • "Sonando ahora" es un mosaico VIVO: al cambiar de canción la carátula
+//    entra desde abajo, como los live tiles.
+//
+// El inicio anterior (saludo + tarjetas + filas) se conserva: kInicioMetro en
+// false lo vuelve a mostrar.
+
+/// Inicio con mosaicos (true) o el de tarjetas anterior (false).
+const kInicioMetro = true;
+
+/// Encabezado: fecha chiquita, «escuchar ahora» grande y finito, y totales.
+class _MetroCabecera extends StatelessWidget {
+  const _MetroCabecera({required this.wide, required this.pad});
+  final bool wide;
+  final double pad;
+  @override
+  Widget build(BuildContext context) {
+    final p = pal(context);
+    final n = library.tracks.length;
+    return Padding(
+      padding: EdgeInsets.fromLTRB(pad, wide ? 26 : 14, pad, wide ? 20 : 14),
+      child: Row(crossAxisAlignment: CrossAxisAlignment.end, children: [
+        Expanded(
+          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            Text(_Greeting._today(),
+                style: TextStyle(fontSize: 11.5, fontWeight: FontWeight.w700, letterSpacing: 2.2, color: p.accentInk)),
+            const SizedBox(height: 2),
+            FittedBox(
+              fit: BoxFit.scaleDown,
+              alignment: Alignment.centerLeft,
+              child: Text(tr('Escuchar ahora').toLowerCase(), style: metroTitulo(p, size: wide ? 68 : 44)),
+            ),
+            const SizedBox(height: 4),
+            MarqueeText(
+              trf('{0} {1}  ·  {2} álbumes  ·  {3} artistas',
+                  [n, n == 1 ? tr('canción') : tr('canciones'), library.albums.length, library.artists.length]),
+              style: TextStyle(fontSize: 13.5, fontWeight: FontWeight.w400, color: p.muted),
+            ),
+          ]),
+        ),
+        if (wide)
+          _MetroBoton(icon: Icons.tune_rounded, label: tr('Personalizar'), onTap: () => showHomeCustomizer(context))
+        else
+          IconButton(
+            tooltip: tr('Personalizar inicio'),
+            icon: Icon(Icons.tune_rounded, color: p.muted),
+            onPressed: () => showHomeCustomizer(context),
+          ),
+      ]),
+    );
+  }
+}
+
+/// Botón rectangular con borde finito (estilo Metro).
+class _MetroBoton extends StatelessWidget {
+  const _MetroBoton({required this.icon, required this.label, required this.onTap});
+  final IconData icon;
+  final String label;
+  final VoidCallback onTap;
+  @override
+  Widget build(BuildContext context) {
+    final p = pal(context);
+    return Material(
+      color: Colors.transparent,
+      shape: RoundedRectangleBorder(side: BorderSide(color: p.lineStrong, width: 1.5)),
+      child: InkWell(
+        onTap: onTap,
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
+          child: Row(mainAxisSize: MainAxisSize.min, children: [
+            Icon(icon, size: 18, color: p.strong),
+            const SizedBox(width: 8),
+            Text(label.toLowerCase(), style: TextStyle(fontSize: 14, fontWeight: FontWeight.w500, color: p.strong)),
+          ]),
+        ),
+      ),
+    );
+  }
+}
+
+/// Un mosaico a acomodar: ancho y alto en celdas, y cómo dibujarlo.
+class _Pieza {
+  const _Pieza(this.w, this.h, this.build);
+  final int w, h;
+  final Widget Function(double ancho, double alto) build;
+}
+
+/// Grilla de mosaicos pegados (separación mínima, como Windows Phone).
+class _MetroMosaicos extends StatelessWidget {
+  const _MetroMosaicos({required this.wide, required this.pad});
+  final bool wide;
+  final double pad;
+
+  static const _sep = 6.0;
+
+  @override
+  Widget build(BuildContext context) => RepaintBoundary(
+        child: ListenableBuilder(
+          // El acento cambia con la canción: los mosaicos se repintan con él.
+          listenable: accentCtl,
+          builder: (context, _) => LayoutBuilder(builder: (context, c) => _grilla(context, c.maxWidth - pad * 2)),
+        ),
+      );
+
+  Widget _grilla(BuildContext context, double ancho) {
+    // Celdas de ~120 px en PC y 4 columnas en el celular (como Windows Phone).
+    final cols = wide ? max(4, ((ancho + _sep) / (124 + _sep)).floor()) : 4;
+    final celda = (ancho - _sep * (cols - 1)) / cols;
+    final piezas = _piezas(context, cols);
+
+    // Acomodo "primer hueco libre": recorre la grilla fila por fila y pone
+    // cada mosaico en el primer lugar donde entra entero.
+    final ocupado = <List<bool>>[];
+    bool libre(int f, int c2, int w, int h) {
+      if (c2 + w > cols) return false;
+      for (var y = f; y < f + h; y++) {
+        while (ocupado.length <= y) {
+          ocupado.add(List<bool>.filled(cols, false));
+        }
+        for (var x = c2; x < c2 + w; x++) {
+          if (ocupado[y][x]) return false;
+        }
+      }
+      return true;
+    }
+
+    final hijos = <Widget>[];
+    var filas = 0;
+    for (final pz in piezas) {
+      final w = min(pz.w, cols);
+      var puesto = false;
+      for (var f = 0; !puesto; f++) {
+        for (var x = 0; x < cols && !puesto; x++) {
+          if (!libre(f, x, w, pz.h)) continue;
+          for (var y = f; y < f + pz.h; y++) {
+            for (var xx = x; xx < x + w; xx++) {
+              ocupado[y][xx] = true;
+            }
+          }
+          final aw = celda * w + _sep * (w - 1), ah = celda * pz.h + _sep * (pz.h - 1);
+          hijos.add(Positioned(
+            left: x * (celda + _sep),
+            top: f * (celda + _sep),
+            width: aw,
+            height: ah,
+            child: pz.build(aw, ah),
+          ));
+          filas = max(filas, f + pz.h);
+          puesto = true;
+        }
+      }
+    }
+    return Padding(
+      padding: EdgeInsets.symmetric(horizontal: pad),
+      child: SizedBox(
+        height: filas * celda + (filas - 1).clamp(0, 999) * _sep,
+        child: Stack(children: hijos),
+      ),
+    );
+  }
+
+  List<_Pieza> _piezas(BuildContext context, int cols) {
+    final acento = Palette.accent;
+    Color tono(double d) => metroBloque(acento, desplazar: d);
+    final fav = userData.favTracks(library);
+    final mix = dailyMix();
+    final top = userData.mostPlayed(library, limit: 1);
+    final albums = [...library.albums]..sort((a, b) => HomeDashboard._newest(b.tracks).compareTo(HomeDashboard._newest(a.tracks)));
+    final artistas = HomeDashboard._topArtists();
+    final n = library.tracks.length;
+
+    void aleatorio() {
+      if (library.tracks.isNotEmpty) {
+        audio.playTracks(library.tracks, Random().nextInt(library.tracks.length), shuffle: true);
+      }
+    }
+
+    final l = <_Pieza>[
+      // 1. Sonando ahora (vivo), ancho.
+      _Pieza(4, 2, (w, h) => _MosaicoSonando(color: tono(0), alAleatorio: aleatorio)),
+      // 2. Aleatorio.
+      _Pieza(2, 2, (w, h) => _Mosaico(
+            color: tono(-0.10),
+            onTap: aleatorio,
+            child: _MetroRotulo(icono: Icons.shuffle_rounded, titulo: tr('Aleatorio'), grande: true),
+          )),
+      // 3. Mezcla del día: 4 carátulas en cuadrícula.
+      _Pieza(2, 2, (w, h) => _Mosaico(
+            color: tono(0.06),
+            onTap: () => openDailyMix(context),
+            child: Stack(fit: StackFit.expand, children: [
+              _Collage(tracks: _covers(mix), lado: w),
+              _Sombra(),
+              _MetroRotulo(icono: Icons.today_rounded, titulo: tr('Mezcla del día'), detalle: trf('{0} canciones para hoy', [mix.length])),
+            ]),
+          )),
+      // 4. Favoritas, con el número grande y finito.
+      _Pieza(2, 1, (w, h) => _Mosaico(
+            color: tono(-0.04),
+            onTap: () => openTrackList(context,
+                kind: tr('FAVORITAS'),
+                title: tr('Favoritas'),
+                subtitle: tr('Las que marcaste con el corazón'),
+                tracks: fav,
+                section: Section.favorites),
+            child: _MetroNumero(numero: '${fav.length}', icono: Icons.favorite_rounded, titulo: tr('Favoritas')),
+          )),
+      // 5. La nube: estado de la conexión PC ↔ celular.
+      _Pieza(2, 1, (w, h) => _MosaicoNube(color: tono(0.12))),
+    ];
+
+    // 6. Atajos a la biblioteca (PC).
+    if (wide) {
+      l.add(_Pieza(1, 1, (w, h) => _Mosaico(
+            color: tono(0.02),
+            onTap: () => desktopNav.go(Section.songs),
+            child: _MetroNumero(numero: '$n', titulo: tr('Canciones'), chico: true),
+          )));
+      l.add(_Pieza(1, 1, (w, h) => _Mosaico(
+            color: tono(-0.12),
+            onTap: () => desktopNav.go(Section.albums),
+            child: _MetroNumero(numero: '${library.albums.length}', titulo: tr('Álbumes'), chico: true),
+          )));
+    }
+
+    // 7. Más escuchada: carátula a la izquierda y datos a la derecha.
+    if (top.isNotEmpty) {
+      final t = top.first;
+      l.add(_Pieza(2, 1, (w, h) => _Mosaico(
+            color: tono(-0.16),
+            onTap: () => audio.playTracks(top, 0),
+            child: Row(children: [
+              CoverArt(path: t.coverPath, seed: t.coverSeed, size: h, radius: 0),
+              Expanded(child: _MetroRotulo(titulo: t.title, detalle: tr('Tu más escuchada'))),
+            ]),
+          )));
+    }
+
+    // 8. Álbumes recién agregados: carátulas a pantalla completa, alternando
+    //    tamaños (2×2, 1×1, 1×1…) para que el mosaico se vea vivo.
+    for (var i = 0; i < min(albums.length, wide ? 9 : 5); i++) {
+      final a = albums[i];
+      final g = i % 3 == 0;
+      l.add(_Pieza(g ? 2 : 1, g ? 2 : 1, (w, h) => _Mosaico(
+            color: tono(0),
+            onTap: () => goToAlbum(context, a.tracks.first),
+            child: Stack(fit: StackFit.expand, children: [
+              CoverArt(path: a.coverPath, seed: a.tracks.first.coverSeed, size: w, radius: 0),
+              if (g) ...[_Sombra(), _MetroRotulo(titulo: a.name, detalle: a.artist)],
+            ]),
+          )));
+    }
+
+    // 9. Artistas: inicial gigante y finita, en variantes del acento.
+    for (var i = 0; i < min(artistas.length, wide ? 4 : 2); i++) {
+      final a = artistas[i];
+      l.add(_Pieza(1, 1, (w, h) => _Mosaico(
+            color: tono(i.isEven ? 0.08 : -0.08),
+            onTap: () => goToArtist(context, a.tracks.first),
+            child: Stack(fit: StackFit.expand, children: [
+              Positioned(
+                right: -w * 0.06,
+                top: -w * 0.16,
+                child: Text(a.name.characters.first.toUpperCase(),
+                    style: TextStyle(fontSize: w * 0.95, fontWeight: FontWeight.w200, color: Colors.white.withValues(alpha: 0.28), height: 1)),
+              ),
+              _MetroRotulo(titulo: a.name, chico: true),
+            ]),
+          )));
+    }
+    return l;
+  }
+}
+
+/// Mosaico macizo: se hunde y se inclina apenas al tocarlo (como Windows Phone).
+class _Mosaico extends StatefulWidget {
+  const _Mosaico({required this.color, required this.onTap, required this.child});
+  final Color color;
+  final VoidCallback onTap;
+  final Widget child;
+  @override
+  State<_Mosaico> createState() => _MosaicoState();
+}
+
+class _MosaicoState extends State<_Mosaico> {
+  bool _abajo = false, _encima = false;
+  @override
+  Widget build(BuildContext context) => MouseRegion(
+        cursor: SystemMouseCursors.click,
+        onEnter: (_) => setState(() => _encima = true),
+        onExit: (_) => setState(() => _encima = false),
+        child: GestureDetector(
+          onTapDown: (_) => setState(() => _abajo = true),
+          onTapCancel: () => setState(() => _abajo = false),
+          onTapUp: (_) => setState(() => _abajo = false),
+          onTap: widget.onTap,
+          child: AnimatedScale(
+            scale: _abajo ? 0.95 : 1,
+            duration: const Duration(milliseconds: 120),
+            curve: Curves.easeOut,
+            child: AnimatedContainer(
+              duration: const Duration(milliseconds: 450),
+              curve: Curves.easeOut,
+              color: widget.color,
+              foregroundDecoration: BoxDecoration(
+                border: Border.all(color: Colors.white.withValues(alpha: _encima ? 0.55 : 0), width: 3),
+              ),
+              child: ClipRect(child: widget.child),
+            ),
+          ),
+        ),
+      );
+}
+
+/// Degradé oscuro abajo, para que el texto blanco se lea sobre una carátula.
+class _Sombra extends StatelessWidget {
+  @override
+  Widget build(BuildContext context) => const DecoratedBox(
+        decoration: BoxDecoration(
+          gradient: LinearGradient(
+            begin: Alignment.topCenter,
+            end: Alignment.bottomCenter,
+            stops: [0.45, 1],
+            colors: [Color(0x00000000), Color(0xB0000000)],
+          ),
+        ),
+      );
+}
+
+/// Texto de un mosaico: ícono arriba a la izquierda y nombre abajo, en blanco.
+class _MetroRotulo extends StatelessWidget {
+  const _MetroRotulo({this.icono, required this.titulo, this.detalle, this.grande = false, this.chico = false});
+  final IconData? icono;
+  final String titulo;
+  final String? detalle;
+  final bool grande, chico;
+  @override
+  Widget build(BuildContext context) => Padding(
+        padding: EdgeInsets.all(chico ? 8 : 12),
+        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          if (icono != null) Icon(icono, color: Colors.white, size: grande ? 34 : 22),
+          const Spacer(),
+          Text(titulo,
+              maxLines: chico ? 2 : 1,
+              overflow: TextOverflow.ellipsis,
+              style: TextStyle(
+                  color: Colors.white,
+                  fontSize: chico ? 12.5 : (grande ? 20 : 15),
+                  fontWeight: grande ? FontWeight.w300 : FontWeight.w500,
+                  height: 1.15)),
+          if (detalle != null)
+            Text(detalle!,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: TextStyle(color: Colors.white.withValues(alpha: 0.78), fontSize: 12, fontWeight: FontWeight.w400)),
+        ]),
+      );
+}
+
+/// Número grande y finito (contadores), con su nombre abajo.
+class _MetroNumero extends StatelessWidget {
+  const _MetroNumero({required this.numero, required this.titulo, this.icono, this.chico = false});
+  final String numero, titulo;
+  final IconData? icono;
+  final bool chico;
+  @override
+  Widget build(BuildContext context) => Padding(
+        padding: EdgeInsets.all(chico ? 8 : 12),
+        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            Expanded(
+              child: FittedBox(
+                fit: BoxFit.scaleDown,
+                alignment: Alignment.topLeft,
+                child: Text(numero,
+                    style: TextStyle(color: Colors.white, fontSize: chico ? 34 : 44, fontWeight: FontWeight.w200, height: 1)),
+              ),
+            ),
+            if (icono != null) Icon(icono, color: Colors.white, size: 22),
+          ]),
+          const Spacer(),
+          Text(titulo.toLowerCase(),
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: TextStyle(color: Colors.white, fontSize: chico ? 12.5 : 15, fontWeight: FontWeight.w500)),
+        ]),
+      );
+}
+
+/// Cuatro carátulas en cuadrícula de 2×2, pegadas.
+class _Collage extends StatelessWidget {
+  const _Collage({required this.tracks, required this.lado});
+  final List<Track> tracks;
+  final double lado;
+  @override
+  Widget build(BuildContext context) {
+    if (tracks.isEmpty) return const SizedBox.shrink();
+    final m = lado / 2;
+    return Wrap(children: [
+      for (var i = 0; i < 4; i++)
+        CoverArt(path: tracks[i % tracks.length].coverPath, seed: tracks[i % tracks.length].coverSeed, size: m, radius: 0),
+    ]);
+  }
+}
+
+/// Mosaico VIVO «sonando ahora»: carátula a la izquierda y datos a la derecha.
+/// Al cambiar de canción, lo nuevo entra desde abajo (como un live tile).
+class _MosaicoSonando extends StatelessWidget {
+  const _MosaicoSonando({required this.color, required this.alAleatorio});
+  final Color color;
+  final VoidCallback alAleatorio;
+  @override
+  Widget build(BuildContext context) => ValueListenableBuilder<int>(
+        valueListenable: audio.changes,
+        builder: (context, _, __) {
+          final t = audio.current;
+          return _Mosaico(
+            color: color,
+            onTap: t == null ? alAleatorio : () => openNowPlaying(context),
+            child: AnimatedSwitcher(
+              duration: const Duration(milliseconds: 520),
+              switchInCurve: Curves.easeOutCubic,
+              switchOutCurve: Curves.easeInCubic,
+              transitionBuilder: (child, a) => SlideTransition(
+                position: Tween(begin: const Offset(0, 1), end: Offset.zero).animate(a),
+                child: child,
+              ),
+              child: LayoutBuilder(
+                key: ValueKey(t?.path),
+                builder: (context, c) {
+                  if (t == null) {
+                    return _MetroRotulo(
+                        icono: Icons.play_arrow_rounded, titulo: tr('Tocá para escuchar todo'), detalle: tr('En orden aleatorio'), grande: true);
+                  }
+                  return Row(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+                    CoverArt(path: t.coverPath, seed: t.coverSeed, size: c.maxHeight, radius: 0),
+                    Expanded(
+                      child: Padding(
+                        padding: const EdgeInsets.all(14),
+                        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                          Row(children: [
+                            PlayingBars(playing: audio.isPlaying, color: Colors.white),
+                            const SizedBox(width: 8),
+                            Text(tr('Sonando ahora').toLowerCase(),
+                                style: TextStyle(color: Colors.white.withValues(alpha: 0.85), fontSize: 13, fontWeight: FontWeight.w400)),
+                          ]),
+                          const Spacer(),
+                          Text(t.title,
+                              maxLines: 2,
+                              overflow: TextOverflow.ellipsis,
+                              style: const TextStyle(color: Colors.white, fontSize: 24, fontWeight: FontWeight.w300, height: 1.1)),
+                          const SizedBox(height: 4),
+                          Text(t.artist,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: TextStyle(color: Colors.white.withValues(alpha: 0.8), fontSize: 13, fontWeight: FontWeight.w500)),
+                        ]),
+                      ),
+                    ),
+                  ]);
+                },
+              ),
+            ),
+          );
+        },
+      );
+}
+
+/// Mosaico de la nube: si la PC comparte, o si el celular escucha la de la PC.
+class _MosaicoNube extends StatelessWidget {
+  const _MosaicoNube({required this.color});
+  final Color color;
+  @override
+  Widget build(BuildContext context) => ListenableBuilder(
+        listenable: conexionPc,
+        builder: (context, _) {
+          final c = conexionPc;
+          final String titulo, detalle;
+          if (c.esPc) {
+            final n = c.aparatos.length;
+            titulo = c.compartiendo ? tr('Compartiendo') : tr('Sin compartir');
+            detalle = !c.compartiendo
+                ? tr('Tocá para compartir con el celular')
+                : n == 0
+                    ? tr('Ningún celular conectado')
+                    : (n == 1 ? tr('1 celular conectado') : trf('{0} celulares conectados', [n]));
+          } else if (c.usando) {
+            titulo = c.pcNombre ?? 'PC';
+            detalle = switch (c.estado) {
+              EstadoPc.sinRespuesta => tr('No responde'),
+              EstadoPc.buscando => tr('Buscando…'),
+              _ => c.trayendo ? tr('Actualizando…') : tr('Conectada'),
+            };
+          } else {
+            titulo = tr('Música del celular');
+            detalle = c.conectado ? tr('La de la PC está apagada') : tr('Tocá para conectar tu PC');
+          }
+          return _Mosaico(
+            color: color,
+            onTap: () => openSettings(context),
+            child: _MetroRotulo(icono: c.esPc ? Icons.cloud_upload_rounded : Icons.cloud_rounded, titulo: titulo, detalle: detalle),
           );
         },
       );
