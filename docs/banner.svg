@@ -1,0 +1,52 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 420" width="1200" height="420">
+<defs><linearGradient id="bg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFFFFF"/><stop offset="1" stop-color="#F2F2F7"/></linearGradient>
+<linearGradient id="red" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#FA2D48" stop-opacity="0"/><stop offset=".5" stop-color="#FA2D48"/><stop offset="1" stop-color="#FA2D48" stop-opacity="0"/></linearGradient></defs>
+<rect width="1200" height="420" rx="24" fill="url(#bg)"/>
+<rect x=".5" y=".5" width="1199" height="419" rx="23.5" fill="none" stroke="#000" stroke-opacity=".06"/>
+<svg x="60" y="64" width="84" height="84" viewBox="0 0 64 64"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset=".55" stop-color="#f4f6fa"/><stop offset="1" stop-color="#e4e8f0"/></linearGradient><radialGradient id="r" cx="0.42" cy="0.5" r="0.55"><stop offset="0" stop-color="#3B82F6" stop-opacity=".16"/><stop offset=".6" stop-color="#3B82F6" stop-opacity=".05"/><stop offset="1" stop-color="#3B82F6" stop-opacity="0"/></radialGradient><linearGradient id="s" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".7"/><stop offset=".5" stop-color="#fff" stop-opacity="0"/></linearGradient><linearGradient id="w" gradientUnits="userSpaceOnUse" x1="0" y1="18" x2="0" y2="46"><stop offset="0" stop-color="#5b95f7"/><stop offset="1" stop-color="#2563EB"/></linearGradient><linearGradient id="a" gradientUnits="userSpaceOnUse" x1="0" y1="14" x2="0" y2="51"><stop offset="0" stop-color="#5b95f7"/><stop offset="1" stop-color="#2563EB"/></linearGradient><linearGradient id="n" gradientUnits="userSpaceOnUse" x1="0" y1="5" x2="0" y2="16"><stop offset="0" stop-color="#7fb0fa"/><stop offset="1" stop-color="#3B82F6"/></linearGradient></defs><rect width="64" height="64" rx="15" fill="url(#g)"/><rect width="64" height="64" rx="15" fill="url(#r)"/><rect width="64" height="64" rx="15" fill="url(#s)"/><rect x=".5" y=".5" width="63" height="63" rx="14.5" fill="none" stroke="#0f172a" stroke-opacity=".10"/><g fill="url(#a)"><ellipse cx="13.58" cy="45.40" rx="6.0" ry="4.5" transform="rotate(-20 13.58 45.40)"/><ellipse cx="31.58" cy="41.40" rx="6.0" ry="4.5" transform="rotate(-20 31.58 41.40)"/><path d="M15.67 45.40V18.90L36.67 13.90V41.40H33.67V20.61L18.67 24.19V45.40Z" stroke="url(#a)" stroke-width=".6" stroke-linejoin="round"/></g><path d="M16.27 19.40L36.07 14.40" stroke="#fff" stroke-opacity=".45" stroke-width=".7" stroke-linecap="round"/><path d="M41.72 27.58A6.6 6.6 0 0 1 41.72 36.42" fill="none" stroke="url(#w)" stroke-opacity="1" stroke-width="3.3" stroke-linecap="round"/><path d="M45.88 23.84A12.2 12.2 0 0 1 45.88 40.16" fill="none" stroke="url(#w)" stroke-opacity=".72" stroke-width="3.3" stroke-linecap="round"/><path d="M50.05 20.09A17.8 17.8 0 0 1 50.05 43.91" fill="none" stroke="url(#w)" stroke-opacity=".45" stroke-width="3.3" stroke-linecap="round"/><path fill="url(#n)" d="M46.6 15.6h10.2a2.9 2.9 0 0 0 .25-5.79 4.1 4.1 0 0 0-7.85-1.06 3.2 3.2 0 0 0-2.6 6.85z"/></svg>
+<text x="60" y="200" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Helvetica,Arial,sans-serif" font-size="52" font-weight="800" fill="#000" letter-spacing="-1">Música JB Nube</text>
+<text x="62" y="240" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Helvetica,Arial,sans-serif" font-size="22" fill="#3C3C43" fill-opacity=".75">Tu música de la PC, en el celular.</text>
+<text x="62" y="270" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Helvetica,Arial,sans-serif" font-size="22" fill="#3C3C43" fill-opacity=".75">Sin copiar nada. Sin ocupar lugar.</text>
+<g font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Helvetica,Arial,sans-serif" font-size="14" font-weight="600">
+<rect x="62" y="310" width="132" height="34" rx="17" fill="#FA2D48"/><text x="128" y="332" fill="#fff" text-anchor="middle">Por el Wi-Fi</text>
+<rect x="204" y="310" width="150" height="34" rx="17" fill="#fff" stroke="#E5E5EA"/><text x="279" y="332" fill="#000" text-anchor="middle">Se conecta con QR</text>
+<rect x="364" y="310" width="126" height="34" rx="17" fill="#fff" stroke="#E5E5EA"/><text x="427" y="332" fill="#000" text-anchor="middle">Sin cuentas</text>
+</g>
+<path d="M600 210 C 640 120, 700 120, 700 160" fill="none" stroke="#FA2D48" stroke-width="3" stroke-dasharray="2 9" stroke-linecap="round" opacity=".0"/>
+<g transform="translate(700 70)">
+<rect x="0" y="0" width="300" height="196" rx="12" fill="#1C1C1E"/>
+<rect x="8" y="8" width="284" height="180" rx="6" fill="#fff"/>
+<rect x="8" y="8" width="70" height="180" fill="#F5F5F7"/>
+<rect x="16" y="20" width="16" height="16" rx="4" fill="#fff" stroke="#ddd"/><text x="36" y="32" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Helvetica,Arial,sans-serif" font-size="8" font-weight="800">Música JB</text>
+<rect x="14" y="48" width="58" height="12" rx="3" fill="#E3E3E8"/>
+<circle cx="21" cy="54" r="2.5" fill="#FA2D48"/><circle cx="21" cy="70" r="2.5" fill="#FA2D48"/><circle cx="21" cy="86" r="2.5" fill="#FA2D48"/><circle cx="21" cy="102" r="2.5" fill="#FA2D48"/>
+<rect x="28" y="52" width="30" height="4" rx="2" fill="#000"/><rect x="28" y="68" width="26" height="4" rx="2" fill="#bbb"/><rect x="28" y="84" width="34" height="4" rx="2" fill="#bbb"/><rect x="28" y="100" width="22" height="4" rx="2" fill="#bbb"/>
+<text x="90" y="34" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Helvetica,Arial,sans-serif" font-size="14" font-weight="800">Escuchar ahora</text>
+<rect x="90" y="44" width="58" height="62" rx="7" fill="#2BB5A6"/><rect x="154" y="44" width="58" height="62" rx="7" fill="#F2495F"/><rect x="218" y="44" width="58" height="62" rx="7" fill="#F8CF46"/>
+<text x="90" y="124" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Helvetica,Arial,sans-serif" font-size="9" font-weight="700">Álbumes ›</text>
+<rect x="90" y="130" width="34" height="34" rx="4" fill="#C7D2FE"/><rect x="130" y="130" width="34" height="34" rx="4" fill="#FDE68A"/><rect x="170" y="130" width="34" height="34" rx="4" fill="#FBCFE8"/><rect x="210" y="130" width="34" height="34" rx="4" fill="#BBF7D0"/>
+<rect x="78" y="170" width="214" height="18" fill="#F9F9F9"/><rect x="78" y="170" width="90" height="1.5" fill="#FA2D48"/>
+<path d="M180 175l7 4.5-7 4.5z" fill="#000"/>
+</g>
+<path d="M830 266h40l8 18h-56z" fill="#D1D1D6"/><rect x="800" y="284" width="100" height="6" rx="3" fill="#C7C7CC"/>
+<g transform="translate(1035 100) scale(0.95)">
+<rect x="0" y="0" width="150" height="300" rx="26" fill="#111" />
+<rect x="6" y="6" width="138" height="288" rx="21" fill="#fff"/>
+<rect x="55" y="12" width="40" height="9" rx="4.5" fill="#111"/>
+
+<text x="16" y="48" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Helvetica,Arial,sans-serif" font-size="8" fill="#8A8A8E" font-weight="600">MIÉRCOLES 17 DE DICIEMBRE</text>
+<text x="16" y="66" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Helvetica,Arial,sans-serif" font-size="17" fill="#000" font-weight="800">Escuchar ahora</text>
+<rect x="16" y="78" width="56" height="70" rx="8" fill="#2BB5A6"/><text x="20" y="142" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Helvetica,Arial,sans-serif" font-size="20" font-weight="900" fill="#fff" fill-opacity=".25">Mez</text>
+<rect x="78" y="78" width="56" height="70" rx="8" fill="#F2495F"/><text x="82" y="142" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Helvetica,Arial,sans-serif" font-size="20" font-weight="900" fill="#fff" fill-opacity=".25">Amor</text>
+<text x="16" y="168" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Helvetica,Arial,sans-serif" font-size="10" font-weight="700" fill="#000">Agregados ›</text>
+<rect x="16" y="175" width="38" height="38" rx="5" fill="#C7D2FE"/><rect x="58" y="175" width="38" height="38" rx="5" fill="#FDE68A"/><rect x="100" y="175" width="38" height="38" rx="5" fill="#FBCFE8"/>
+<rect x="6" y="228" width="138" height="30" fill="#F4F4F6"/><rect x="12" y="233" width="20" height="20" rx="4" fill="#93C5FD"/>
+<text x="38" y="246" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Helvetica,Arial,sans-serif" font-size="8" fill="#000">Tu canción</text><path d="M110 237l9 6-9 6z" fill="#000"/><path d="M124 237l7 6-7 6zM131 237l7 6-7 6z" fill="#000"/>
+<rect x="6" y="258" width="138" height="30" fill="#F9F9F9"/>
+<circle cx="30" cy="270" r="4" fill="#FA2D48"/><circle cx="60" cy="270" r="4" fill="#9A9A9F"/><circle cx="90" cy="270" r="4" fill="#9A9A9F"/><circle cx="120" cy="270" r="4" fill="#9A9A9F"/>
+<text x="30" y="283" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Helvetica,Arial,sans-serif" font-size="5.5" fill="#FA2D48" text-anchor="middle">Inicio</text><text x="60" y="283" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Helvetica,Arial,sans-serif" font-size="5.5" fill="#9A9A9F" text-anchor="middle">Librería</text><text x="90" y="283" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Helvetica,Arial,sans-serif" font-size="5.5" fill="#9A9A9F" text-anchor="middle">Playlists</text><text x="120" y="283" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Helvetica,Arial,sans-serif" font-size="5.5" fill="#9A9A9F" text-anchor="middle">Buscar</text>
+</g>
+<g fill="none" stroke="#FA2D48" stroke-width="5" stroke-linecap="round">
+<path d="M1006 176a14 14 0 0 1 0 22" opacity="1"/><path d="M1016 166a28 28 0 0 1 0 42" opacity=".6"/>
+</g>
+</svg>

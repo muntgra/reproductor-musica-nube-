@@ -465,6 +465,8 @@ const _en = <String, String>{
       'Library',
   'Playlists':
       'Playlists',
+  'Buscar':
+      'Search',
   'Buscar en tu música':
       'Search your music',
   'Ajustes':

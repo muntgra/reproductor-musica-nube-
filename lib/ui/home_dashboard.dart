@@ -338,6 +338,9 @@ class HomeDashboard extends StatelessWidget {
 
 // ── SALUDO ───────────────────────────────────────────────────────────────────
 
+/// Resplandor del color de acento arriba del Inicio (apagado en Nube).
+const kResplandorInicio = false;
+
 class _Greeting extends StatelessWidget {
   const _Greeting({required this.wide, required this.pad});
   final bool wide;
@@ -1005,8 +1008,9 @@ class _HomeScrollViewState extends State<_HomeScrollView> {
       offset: _offset,
       revealed: _revealed,
       child: Stack(children: [
-        // Resplandor de fondo (no recibe toques).
-        Positioned(
+        // Resplandor de fondo (no recibe toques). (Nube, estilo Apple Music:
+        // apagado —fondo blanco limpio—; poner kResplandorInicio en true lo vuelve)
+        if (kResplandorInicio) Positioned(
           top: 0,
           left: 0,
           right: 0,
