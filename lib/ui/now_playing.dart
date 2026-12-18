@@ -590,10 +590,11 @@ class _Controls extends StatelessWidget {
                 child: MarqueeText(track.title,
                     key: ValueKey(track.path),
                     style: TextStyle(
-                        fontSize: wide ? 30 : 22,
+                        // (Nube, «Metro»: título grande y finito)
+                        fontSize: wide ? 44 : 30,
                         height: 1.15,
-                        fontWeight: FontWeight.w800,
-                        letterSpacing: -0.6,
+                        fontWeight: FontWeight.w300,
+                        letterSpacing: -1,
                         color: p.strong)),
               ),
             ),

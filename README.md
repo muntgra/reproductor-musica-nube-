@@ -4,7 +4,7 @@
 
 <br><br>
 
-[![Descargar para la PC](https://img.shields.io/badge/Descargar_para_la_PC-Windows-FA2D48?style=for-the-badge&logo=windows11&logoColor=white)](https://github.com/muntgra/reproductor-musica-nube-/releases/latest/download/MusicaNube-PC-Instalador.exe)
+[![Descargar para la PC](https://img.shields.io/badge/Descargar_para_la_PC-Windows-2563EB?style=for-the-badge&logo=windows11&logoColor=white)](https://github.com/muntgra/reproductor-musica-nube-/releases/latest/download/MusicaNube-PC-Instalador.exe)
 &nbsp;
 [![Descargar para el celular](https://img.shields.io/badge/Descargar_para_el_celular-Android-1C1C1E?style=for-the-badge&logo=android&logoColor=white)](https://github.com/muntgra/reproductor-musica-nube-/releases/latest/download/MusicaNube-Celular.apk)
 
@@ -12,7 +12,7 @@
 
 <br>
 
-![Versión](https://img.shields.io/github/v/release/muntgra/reproductor-musica-nube-?label=versi%C3%B3n&color=FA2D48&style=flat-square)
+![Versión](https://img.shields.io/github/v/release/muntgra/reproductor-musica-nube-?label=versi%C3%B3n&color=2563EB&style=flat-square)
 ![Windows y Android](https://img.shields.io/badge/Windows_·_Android-gray?style=flat-square)
 ![Sin anuncios](https://img.shields.io/badge/sin_anuncios_ni_cuentas-gray?style=flat-square)
 
@@ -67,15 +67,21 @@ un rato, aparece solo en el celular, con su carátula y su letra.
 
 ## 🎨 El diseño
 
-Toda la app (PC y celular) está pensada con la prolijidad de las apps de Apple:
+Toda la app (PC y celular) tiene un diseño propio, inspirado en los **mosaicos de Windows Phone** y en la limpieza de
+**Apple Music**:
 
-- **Fondo blanco, títulos grandes y en negrita**, como «Escuchar ahora».
-- **Un solo color de acento, el rojo**, para lo que se puede tocar y lo que está sonando.
-- En el celular, **cuatro pestañas abajo**: Inicio, Librería, Playlists y **Buscar**.
-- **Tarjetas de colores planos** con una palabra gigante de fondo (Mezcla, Amor, Hoy).
-- **Barrita de reproducción** arriba de las pestañas: carátula, título, ▶ y ⏭.
-- El **reproductor grande** toma el **color de la carátula** que suena, con letras blancas.
-- Las **letras** se leen grandes, en negrita y alineadas a la izquierda.
+- **Esquinas rectas en todo**: mosaicos, botones, ventanas y carátulas. Nada redondeado.
+- **Inicio con mosaicos** macizos, pegados entre sí y de distintos tamaños:
+  - **Sonando ahora**: un mosaico vivo en el que la canción nueva entra desde abajo.
+  - **Aleatorio** y **Mezcla del día**, con cuatro carátulas.
+  - Tus **favoritas** y el estado de la **nube**.
+  - Tu canción **más escuchada**, los **álbumes nuevos** y tus **artistas**.
+- **Títulos grandes y finitos, en minúscula**, como «escuchar ahora».
+- **El color sigue a la música**: el azul del logo es el color de base y, con cada canción, la app toma el color de
+  su carátula. Lo cambia con una transición suave: los mosaicos, la sección elegida, el botón de reproducir, la
+  barrita del celular y el fondo del reproductor grande.
+- **Fondo blanco** (tema claro fijo).
+- En el celular, **cuatro pestañas abajo**: inicio, librería, playlists y **buscar**.
 
 <br>
 
