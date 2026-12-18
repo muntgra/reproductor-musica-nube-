@@ -861,7 +861,6 @@ class _Backdrop extends StatelessWidget {
   final Track track;
   @override
   Widget build(BuildContext context) {
-    final p = pal(context);
     final path = track.coverPath;
     // RENDIMIENTO: el desenfoque es caro; en su propia capa se calcula una vez
     // y no en cada cuadro en que cambia algo del reproductor (barra, título).

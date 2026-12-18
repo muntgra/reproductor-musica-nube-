@@ -294,7 +294,7 @@ class _NavItem extends StatelessWidget {
   final VoidCallback onTap;
   @override
   Widget build(BuildContext context) {
-    final p = pal(context);
+    
     return InkWell(
       onTap: onTap,
       splashColor: Colors.transparent,
@@ -472,14 +472,6 @@ class _LibStrip extends StatelessWidget {
                                     decoration: BoxDecoration(
                                       color: Color.lerp(Colors.transparent, metroBloque(Palette.accent), open),
                                       borderRadius: BorderRadius.circular(kRedondeo ? (9) : 0),
-                                      boxShadow: false
-                                          ? [
-                                              BoxShadow(
-                                                  color: Colors.black.withValues(alpha: 0.12 * open),
-                                                  blurRadius: 6,
-                                                  offset: const Offset(0, 2))
-                                            ]
-                                          : const [],
                                     ),
                                     child: Row(mainAxisSize: MainAxisSize.min, children: [
                                       NavIcon(
