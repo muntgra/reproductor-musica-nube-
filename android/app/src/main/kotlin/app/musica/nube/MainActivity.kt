@@ -35,6 +35,8 @@ class MainActivity : AudioServiceActivity() {
                 @Suppress("UNCHECKED_CAST")
                 MusicWidget.save(app, call.arguments as Map<String, Any?>)
                 MusicWidget.updateAll(app)
+                @Suppress("UNCHECKED_CAST")
+                AvisoLauncher.enviar(app, call.arguments as Map<String, Any?>)
                 result.success(true)
             } else {
                 result.notImplemented()

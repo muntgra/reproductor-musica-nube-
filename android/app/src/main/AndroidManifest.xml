@@ -122,6 +122,8 @@
             android:value="2" />
     </application>
     <queries>
+        <!-- Launcher JB: para avisarle qué está sonando (AvisoLauncher.kt). -->
+        <package android:name="com.boccanera.launcherjb" />
         <!-- Para abrir el enlace de una canción (p. ej. su video de YouTube) en el navegador o la app que corresponda. -->
         <intent>
             <action android:name="android.intent.action.VIEW" />

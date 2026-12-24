@@ -89,6 +89,11 @@ class HomeWidgetBridge {
         'artist': t == null ? tr('Tocá para elegir música') : t.artist,
         'art': art ?? '',
         'playing': audio.player.state.playing,
+        // Para «Ahora suena» de Launcher JB (AvisoLauncher.kt): álbum, posición y duración.
+        'hay': t != null,
+        'album': t?.album ?? '',
+        'pos': audio.player.state.position.inMilliseconds,
+        'dur': audio.player.state.duration.inMilliseconds,
         'bg': p.card.toARGB32(),
         'text': p.strong.toARGB32(),
         'muted': p.muted.toARGB32(),
