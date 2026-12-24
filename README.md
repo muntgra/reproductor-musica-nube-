@@ -1,6 +1,6 @@
 <div align="center">
 
-<img src="docs/banner.svg" width="100%" alt="Música JB Nube: tu música de la PC, en el celular">
+<img src="docs/banner.png" width="100%" alt="Música JB Nube: tu PC es tu nube de música y el celular la escucha desde ahí">
 
 <br><br>
 
@@ -22,15 +22,16 @@
 
 ## ☁️ ¿Qué es?
 
-**Música JB Nube** es el reproductor **Música JB** de siempre (intro, carátulas, letras, listas, ecualizador,
-temporizador, widgets…) con una idea nueva:
+**Música JB Nube** es el reproductor **Música JB** de siempre (el mismo inicio, carátulas, letras, listas,
+ecualizador, temporizador, widgets…) con una idea nueva: **tu PC es tu propia nube de música.**
 
 > **Las canciones se quedan en la PC. El celular las escucha desde ahí, por el Wi-Fi de tu casa.**
 
-No hay que copiar carpetas al celular ni llenarle la memoria. Agregás un disco a la carpeta de música de la PC y, en
-un rato, aparece solo en el celular, con su carátula y su letra.
+Es como una nube de las de internet, pero **en tu casa y sin cuentas**: no hay que copiar carpetas al celular ni
+llenarle la memoria, y nada sale de tu Wi-Fi. Agregás un disco a la carpeta de música de la PC y, en un rato,
+aparece solo en el celular, con su carátula y su letra.
 
-<img src="docs/como-funciona.svg" width="100%" alt="La PC comparte la música por el Wi-Fi de la casa y el celular la escucha canción a canción">
+<img src="docs/como-funciona.png" width="100%" alt="La PC comparte la música por el Wi-Fi de la casa y el celular la escucha canción a canción">
 
 <br>
 
@@ -74,14 +75,16 @@ Música JB Nube tiene **el mismo diseño y la misma estructura que [Música JB](
 - **El color sigue a la música**: el azul del logo es el color de base y, con cada canción, la app toma el color de
   su carátula (se puede apagar en Ajustes).
 - **Solo tema claro**: no hay Automático ni Oscuro.
-- Lo único propio: el **logo blanco con la nube** (para no confundirla con Música JB en el celular) y todo lo de
-  **compartir la música de la PC** (Ajustes → Compartir con el celular).
+- Lo único propio: el **logo blanco con la nube** (para no confundirla con Música JB en el celular) y todo lo de **compartir la música de la PC** (Ajustes → Compartir con el
+  celular).
+- Las imágenes de esta página muestran ese diseño, con **canciones y artistas inventados**. Se regeneran con
+  `python docs/imagenes.py`.
 
 <br>
 
 ## 🔌 Cómo se conectan (una sola vez)
 
-<img src="docs/conectar.svg" width="100%" alt="Paso 1: en la PC tocar Conectar un celular. Paso 2: aparece un QR. Paso 3: escanearlo con el celular">
+<img src="docs/conectar.png" width="100%" alt="Paso 1: en la PC tocar Conectar un celular. Paso 2: aparece un QR. Paso 3: escanearlo con el celular">
 
 | | Dónde | Qué hacer |
 |:-:|---|---|
@@ -111,7 +114,7 @@ que se ve en la PC. Es lo mismo que el QR, a mano.
 
 <br>
 
-<img src="docs/si-se-apaga.svg" width="100%" alt="Si la PC se apaga, el celular pausa, espera y sigue solo cuando la PC vuelve">
+<img src="docs/si-se-apaga.png" width="100%" alt="Si la PC se apaga, el celular pausa, espera y sigue solo cuando la PC vuelve">
 
 <br>
 
