@@ -538,7 +538,7 @@ class _EscanerState extends State<_Escaner> {
     setState(() => _leyendoFoto = true);
     try {
       final r = await FilePicker.pickFiles(type: FileType.image);
-      final ruta = r?.files.firstOrNull?.path;
+      final ruta = r.firstOrNull?.path;
       if (ruta == null || !mounted) return;
       final cap = await _camara.analyzeImage(ruta, formats: const [BarcodeFormat.qrCode]);
       if (!mounted) return;
