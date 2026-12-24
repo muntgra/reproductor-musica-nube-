@@ -32,7 +32,6 @@ import '../services/year_summary.dart';
 import 'actions.dart';
 import 'theme.dart';
 import 'widgets.dart';
-import 'esquinas.dart';
 
 // ── AVISO Y ACCESOS ─────────────────────────────────────────────────────────
 
@@ -117,7 +116,7 @@ class _Teaser extends StatelessWidget {
           child: Material(
             color: Colors.transparent,
             child: ClipRRect(
-              borderRadius: BorderRadius.circular(kRedondeo ? (28) : 0),
+              borderRadius: BorderRadius.circular(28),
               child: Stack(children: [
                 Positioned.fill(child: _Backdrop(colors: _bgs[0])),
                 Padding(
@@ -146,7 +145,7 @@ class _Teaser extends StatelessWidget {
                               backgroundColor: Colors.white,
                               foregroundColor: const Color(0xFF1A1033),
                               padding: const EdgeInsets.symmetric(vertical: 14),
-                              shape: (kRedondeo ? const StadiumBorder() : const RoundedRectangleBorder()),
+                              shape: const StadiumBorder(),
                             ),
                             onPressed: () => Navigator.pop(context, true),
                             child: Text(tr('Ver resumen'), style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 15)),
@@ -237,7 +236,7 @@ class _YearSummaryViewState extends State<YearSummaryView> {
       width: w,
       height: h,
       child: ClipRRect(
-        borderRadius: BorderRadius.circular(kRedondeo ? (desktop ? 28 : 0) : 0),
+        borderRadius: BorderRadius.circular(desktop ? 28 : 0),
         child: Stack(children: [
           // Tocar a la izquierda: anterior; en el resto: siguiente (como las
           // historias). Los botones de adentro (Cerrar) siguen funcionando.
@@ -269,14 +268,14 @@ class _YearSummaryViewState extends State<YearSummaryView> {
                     child: Container(
                       height: 3.5,
                       margin: const EdgeInsets.symmetric(horizontal: 2),
-                      decoration: BoxDecoration(color: Colors.white24, borderRadius: BorderRadius.circular(kRedondeo ? (9) : 0)),
+                      decoration: BoxDecoration(color: Colors.white24, borderRadius: BorderRadius.circular(9)),
                       alignment: Alignment.centerLeft,
                       child: AnimatedFractionallySizedBox(
                         duration: const Duration(milliseconds: 380),
                         curve: Curves.easeOutCubic,
                         widthFactor: i <= _page ? 1 : 0,
                         child: Container(
-                          decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(kRedondeo ? (9) : 0)),
+                          decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(9)),
                         ),
                       ),
                     ),
@@ -344,9 +343,9 @@ class _Arrow extends StatelessWidget {
         opacity: enabled ? 1 : 0.25,
         child: Material(
           color: Colors.white.withValues(alpha: 0.12),
-          shape: (kRedondeo ? const CircleBorder() : const RoundedRectangleBorder()),
+          shape: const CircleBorder(),
           child: InkWell(
-            customBorder: (kRedondeo ? const CircleBorder() : const RoundedRectangleBorder()),
+            customBorder: const CircleBorder(),
             onTap: enabled ? onTap : null,
             child: Padding(padding: const EdgeInsets.all(10), child: Icon(icon, color: Colors.white, size: 30)),
           ),
@@ -475,7 +474,7 @@ class _Glow extends StatelessWidget {
           width: size,
           height: size,
           decoration: BoxDecoration(
-            shape: (kRedondeo ? BoxShape.circle : BoxShape.rectangle),
+            shape: BoxShape.circle,
             gradient: RadialGradient(colors: [color.withValues(alpha: 0.45), color.withValues(alpha: 0)]),
           ),
         ),
@@ -505,7 +504,7 @@ class _DiscState extends State<_Disc> with SingleTickerProviderStateMixin {
           width: widget.size,
           height: widget.size,
           decoration: const BoxDecoration(
-            shape: (kRedondeo ? BoxShape.circle : BoxShape.rectangle),
+            shape: BoxShape.circle,
             gradient: SweepGradient(colors: [Color(0xFF111111), Color(0xFF3A3A3A), Color(0xFF111111), Color(0xFF2A2A2A), Color(0xFF111111)]),
             boxShadow: [BoxShadow(color: Colors.black45, blurRadius: 18, offset: Offset(0, 8))],
           ),
@@ -513,12 +512,12 @@ class _DiscState extends State<_Disc> with SingleTickerProviderStateMixin {
             child: Container(
               width: widget.size * 0.36,
               height: widget.size * 0.36,
-              decoration: BoxDecoration(shape: (kRedondeo ? BoxShape.circle : BoxShape.rectangle), color: Palette.accent),
+              decoration: BoxDecoration(shape: BoxShape.circle, color: Palette.accent),
               child: Center(
                 child: Container(
                   width: widget.size * 0.08,
                   height: widget.size * 0.08,
-                  decoration: const BoxDecoration(shape: (kRedondeo ? BoxShape.circle : BoxShape.rectangle), color: Color(0xFF111111)),
+                  decoration: const BoxDecoration(shape: BoxShape.circle, color: Color(0xFF111111)),
                 ),
               ),
             ),
@@ -643,7 +642,7 @@ class _Stat extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Container(
         padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
-        decoration: BoxDecoration(color: Colors.white.withValues(alpha: 0.12), borderRadius: BorderRadius.circular(kRedondeo ? (16) : 0)),
+        decoration: BoxDecoration(color: Colors.white.withValues(alpha: 0.12), borderRadius: BorderRadius.circular(16)),
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
           _Count(value: value, style: const TextStyle(fontSize: 22, fontWeight: FontWeight.w800, color: _white)),
           Text(label, style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w700, color: _soft)),
@@ -710,7 +709,7 @@ class _TopArtist extends StatelessWidget {
           delay: 120,
           child: Container(
             decoration: const BoxDecoration(
-                shape: (kRedondeo ? BoxShape.circle : BoxShape.rectangle), boxShadow: [BoxShadow(color: Colors.black54, blurRadius: 30, offset: Offset(0, 14))]),
+                shape: BoxShape.circle, boxShadow: [BoxShadow(color: Colors.black54, blurRadius: 30, offset: Offset(0, 14))]),
             child: CoverArt(path: img.coverPath, seed: img.coverSeed, size: 170, radius: 85),
           ),
         ),
@@ -806,7 +805,7 @@ class _GenreBar extends StatelessWidget {
           ]),
           const SizedBox(height: 6),
           ClipRRect(
-            borderRadius: BorderRadius.circular(kRedondeo ? (9) : 0),
+            borderRadius: BorderRadius.circular(9),
             child: Container(
               height: 9,
               color: Colors.white12,
@@ -817,7 +816,7 @@ class _GenreBar extends StatelessWidget {
                 curve: Curves.easeOutCubic,
                 builder: (_, v, __) => FractionallySizedBox(
                   widthFactor: v,
-                  child: Container(decoration: BoxDecoration(color: _white, borderRadius: BorderRadius.circular(kRedondeo ? (9) : 0))),
+                  child: Container(decoration: BoxDecoration(color: _white, borderRadius: BorderRadius.circular(9))),
                 ),
               ),
             ),
@@ -874,7 +873,7 @@ class _Moment extends StatelessWidget {
                       child: Container(
                         decoration: BoxDecoration(
                           color: i == h ? _white : Colors.white38,
-                          borderRadius: BorderRadius.circular(kRedondeo ? (4) : 0),
+                          borderRadius: BorderRadius.circular(4),
                         ),
                       ),
                     ),
@@ -947,7 +946,7 @@ class _Closing extends StatelessWidget {
         delay: 180,
         child: Container(
           padding: const EdgeInsets.fromLTRB(18, 12, 18, 12),
-          decoration: BoxDecoration(color: Colors.white.withValues(alpha: 0.12), borderRadius: BorderRadius.circular(kRedondeo ? (20) : 0)),
+          decoration: BoxDecoration(color: Colors.white.withValues(alpha: 0.12), borderRadius: BorderRadius.circular(20)),
           child: Column(children: [
             line(tr('TIEMPO'), _hoursText(s.totalMs)),
             if (s.topSongs.isNotEmpty) line(tr('CANCIÓN'), s.topSongs.first.item.title),
@@ -966,7 +965,7 @@ class _Closing extends StatelessWidget {
             backgroundColor: Colors.white,
             foregroundColor: const Color(0xFF1A1033),
             padding: const EdgeInsets.symmetric(vertical: 14, horizontal: 28),
-            shape: (kRedondeo ? const StadiumBorder() : const RoundedRectangleBorder()),
+            shape: const StadiumBorder(),
           ),
           onPressed: onClose,
           child: Text(tr('Cerrar'), style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 15)),
@@ -1037,10 +1036,10 @@ class _YearSummaryBannerState extends State<YearSummaryBanner> {
       child: Material(
         color: Colors.transparent,
         child: InkWell(
-          borderRadius: BorderRadius.circular(kRedondeo ? (22) : 0),
+          borderRadius: BorderRadius.circular(22),
           onTap: () => openYearSummary(context, year),
           child: ClipRRect(
-            borderRadius: BorderRadius.circular(kRedondeo ? (22) : 0),
+            borderRadius: BorderRadius.circular(22),
             child: ConstrainedBox(
               constraints: const BoxConstraints(minHeight: 92),
               child: Stack(children: [
@@ -1071,7 +1070,7 @@ class _YearSummaryBannerState extends State<YearSummaryBanner> {
                         if (!ready) ...[
                           const SizedBox(height: 8),
                           ClipRRect(
-                            borderRadius: BorderRadius.circular(kRedondeo ? (3) : 0),
+                            borderRadius: BorderRadius.circular(3),
                             child: LinearProgressIndicator(
                               value: (count / kSummaryMinPlays).clamp(0.0, 1.0),
                               minHeight: 5,

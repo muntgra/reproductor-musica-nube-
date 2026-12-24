@@ -23,29 +23,14 @@ import 'actions.dart';
 import 'goto.dart';
 import 'section_icons.dart';
 import 'theme.dart';
-import 'esquinas.dart';
 
 /// Paleta actual. Llama a Theme.of para que el widget se redibuje cuando cambia
 /// el tema o el color de acento (cada cambio genera un ThemeData nuevo).
 Palette pal(BuildContext context) {
   Theme.of(context);
-  // (Nube: el reproductor grande usa SIEMPRE la paleta oscura —letras blancas
-  // sobre el color de la carátula, como Apple Music—; ver PaletaForzada)
-  final forzada = context.dependOnInheritedWidgetOfExactType<PaletaForzada>();
-  return forzada?.paleta ?? themeCtl.palette;
+  return themeCtl.palette;
 }
 
-/// Fuerza una paleta para todo lo de adentro (el reproductor grande: oscura).
-class PaletaForzada extends InheritedWidget {
-  const PaletaForzada({super.key, required this.paleta, required super.child});
-  final Palette paleta;
-  @override
-  bool updateShouldNotify(PaletaForzada o) => o.paleta.dark != paleta.dark;
-}
-
-/// LOGO DE MÚSICA JB NUBE: el de Música JB sobre un cuadro BLANCO (el de Música JB
-/// es negro) y con una NUBE chiquita arriba a la derecha (la música viene de la PC).
-/// ACCENTDK = acento oscurecido (abajo del degradado, para que se lea sobre el blanco).
 /// LOGO DE LA APP: nota maciza (dos corcheas unidas) con el color de acento
 /// y un leve degradado, más tres ondas de sonido del mismo color que se van
 /// apagando (los "ecos" del logo de los dashboards). Todo centrado en el cuadro
@@ -54,10 +39,10 @@ class PaletaForzada extends InheritedWidget {
 /// el color de la carátula. El mismo dibujo en azul es el ícono del APK, del
 /// .exe, de la bandeja, del iPhone y del Mac (assets/logo/logo.svg).
 /// Geometría de las ondas (la usa también la intro animada): ver [kLogoWaves].
+// (Música JB Nube: el logo de Música JB sobre un cuadro BLANCO y con una NUBE chiquita
+// arriba a la derecha —la música viene de la PC—; es el mismo dibujo del ícono de la app.
+// ACCENTDK = acento oscurecido, para que se lea sobre el blanco)
 const _logoSvg = '''<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset=".55" stop-color="#f4f6fa"/><stop offset="1" stop-color="#e4e8f0"/></linearGradient><radialGradient id="r" cx="0.42" cy="0.5" r="0.55"><stop offset="0" stop-color="ACCENT" stop-opacity=".16"/><stop offset=".6" stop-color="ACCENT" stop-opacity=".05"/><stop offset="1" stop-color="ACCENT" stop-opacity="0"/></radialGradient><linearGradient id="s" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".7"/><stop offset=".5" stop-color="#fff" stop-opacity="0"/></linearGradient><linearGradient id="w" gradientUnits="userSpaceOnUse" x1="0" y1="18" x2="0" y2="46"><stop offset="0" stop-color="ACCENTLT"/><stop offset="1" stop-color="ACCENTDK"/></linearGradient><linearGradient id="a" gradientUnits="userSpaceOnUse" x1="0" y1="14" x2="0" y2="51"><stop offset="0" stop-color="ACCENTLT"/><stop offset="1" stop-color="ACCENTDK"/></linearGradient><linearGradient id="n" gradientUnits="userSpaceOnUse" x1="0" y1="5" x2="0" y2="16"><stop offset="0" stop-color="ACCENTLT"/><stop offset="1" stop-color="ACCENT"/></linearGradient></defs><rect width="64" height="64" rx="15" fill="url(#g)"/><rect width="64" height="64" rx="15" fill="url(#r)"/><rect width="64" height="64" rx="15" fill="url(#s)"/><rect x=".5" y=".5" width="63" height="63" rx="14.5" fill="none" stroke="#0f172a" stroke-opacity=".10"/><g fill="url(#a)"><ellipse cx="13.58" cy="45.40" rx="6.0" ry="4.5" transform="rotate(-20 13.58 45.40)"/><ellipse cx="31.58" cy="41.40" rx="6.0" ry="4.5" transform="rotate(-20 31.58 41.40)"/><path d="M15.67 45.40V18.90L36.67 13.90V41.40H33.67V20.61L18.67 24.19V45.40Z" stroke="url(#a)" stroke-width=".6" stroke-linejoin="round"/></g><path d="M16.27 19.40L36.07 14.40" stroke="#fff" stroke-opacity=".45" stroke-width=".7" stroke-linecap="round"/><path d="M41.72 27.58A6.6 6.6 0 0 1 41.72 36.42" fill="none" stroke="url(#w)" stroke-opacity="1" stroke-width="3.3" stroke-linecap="round"/><path d="M45.88 23.84A12.2 12.2 0 0 1 45.88 40.16" fill="none" stroke="url(#w)" stroke-opacity=".72" stroke-width="3.3" stroke-linecap="round"/><path d="M50.05 20.09A17.8 17.8 0 0 1 50.05 43.91" fill="none" stroke="url(#w)" stroke-opacity=".45" stroke-width="3.3" stroke-linecap="round"/><path fill="url(#n)" d="M46.6 15.6h10.2a2.9 2.9 0 0 0 .25-5.79 4.1 4.1 0 0 0-7.85-1.06 3.2 3.2 0 0 0-2.6 6.85z"/></svg>''';
-
-/// El azul del logo de Música JB Nube (fijo: no cambia con el acento de la app).
-const kAzulLogo = Color(0xFF3B82F6);
 
 /// Ondas del logo en el cuadro de 64: centro, radios, apertura y grosor.
 const kLogoWaves = (cx: 36.81, cy: 32.0, radii: [6.6, 12.2, 17.8], sweepDeg: 84.0, stroke: 3.3, alphas: [1.0, 0.72, 0.45]);
@@ -102,8 +87,7 @@ class _AppLogoState extends State<AppLogo> {
   @override
   Widget build(BuildContext context) {
     final p = pal(context);
-    // (Nube: el logo es SIEMPRE azul, aunque la app use el rojo como acento)
-    const accent = kAzulLogo;
+    final accent = Palette.accent;
     final size = widget.size;
     final r = size * 0.3;
     final light = Color.lerp(accent, Colors.white, 0.25)!;
@@ -186,16 +170,16 @@ class CoverArt extends StatelessWidget {
                 begin: Alignment.topLeft,
                 end: Alignment.bottomRight,
                 colors: p.dark
-                    ? const [Color(0xFF1E293B), Color(0xFF0A0A0B)]
-                    : const [Color(0xFFE2E8F0), Color(0xFFCBD5E1)],
+                    ? const [Color(0xFF27272A), Color(0xFF0A0A0B)]
+                    : const [Color(0xFFE4E4E7), Color(0xFFD4D4D8)],
               ),
             ),
             child: Icon(Icons.music_note_rounded,
                 size: iconSize ?? size * 0.42,
-                color: p.dark ? const Color(0xFF475569) : const Color(0xFF94A3B8)),
+                color: p.dark ? const Color(0xFF52525B) : const Color(0xFFA1A1AA)),
           );
     return ClipRRect(
-      borderRadius: BorderRadius.circular(kRedondeo ? (radius) : 0),
+      borderRadius: BorderRadius.circular(radius),
       child: SizedBox(
         width: size,
         height: size,
@@ -430,7 +414,7 @@ class _PlayingBarsState extends State<PlayingBars> with SingleTickerProviderStat
                   height: widget.playing
                       ? 4 + 10 * (0.5 + 0.5 * _wave((_c.value + ph) % 1.0))
                       : 5,
-                  decoration: BoxDecoration(color: color, borderRadius: BorderRadius.circular(kRedondeo ? (2) : 0)),
+                  decoration: BoxDecoration(color: color, borderRadius: BorderRadius.circular(2)),
                 ),
             ],
           ),
@@ -504,7 +488,7 @@ class TrackTile extends StatelessWidget {
                             width: 46,
                             height: 46,
                             decoration: BoxDecoration(
-                                color: const Color(0x99000000), borderRadius: BorderRadius.circular(kRedondeo ? (10) : 0)),
+                                color: const Color(0x99000000), borderRadius: BorderRadius.circular(10)),
                             alignment: Alignment.center,
                             child: PlayingBars(playing: audio.isPlaying, color: Colors.white),
                           ),
@@ -746,9 +730,9 @@ class SoftButton extends StatelessWidget {
     final p = pal(context);
     return Material(
       color: p.chip,
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(kRedondeo ? (12) : 0), side: BorderSide(color: p.lineStrong)),
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12), side: BorderSide(color: p.lineStrong)),
       child: InkWell(
-        borderRadius: BorderRadius.circular(kRedondeo ? (12) : 0),
+        borderRadius: BorderRadius.circular(12),
         onTap: onTap,
         child: Padding(
           padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
@@ -772,21 +756,21 @@ class PrimaryButton extends StatelessWidget {
   final VoidCallback onTap;
   @override
   Widget build(BuildContext context) {
-    // (Nube, «Metro»: bloque macizo del color de acento —sigue a la carátula—,
-    // plano, sin sombra, con letras blancas)
+    final p = pal(context);
     return Material(
-      color: metroBloque(Palette.accent),
-      elevation: 0,
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(kRedondeo ? (14) : 0)),
+      color: p.primary,
+      elevation: 3,
+      shadowColor: const Color(0x40000000),
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
       child: InkWell(
-        borderRadius: BorderRadius.circular(kRedondeo ? (14) : 0),
+        borderRadius: BorderRadius.circular(14),
         onTap: onTap,
         child: Padding(
           padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 11),
           child: Row(mainAxisSize: MainAxisSize.min, children: [
-            AppIcon(icon, size: 20, color: Colors.white),
+            AppIcon(icon, size: 20, color: p.onPrimary),
             const SizedBox(width: 8),
-            Flexible(child: Text(label, style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 14, color: Colors.white))),
+            Flexible(child: Text(label, style: TextStyle(fontWeight: FontWeight.w700, fontSize: 14, color: p.onPrimary))),
           ]),
         ),
       ),
@@ -1209,7 +1193,7 @@ class ToggleIconButton extends StatelessWidget {
               width: diameter,
               height: diameter,
               decoration: BoxDecoration(
-                shape: (kRedondeo ? BoxShape.circle : BoxShape.rectangle),
+                shape: BoxShape.circle,
                 color: active ? fill : fill.withValues(alpha: 0),
                 boxShadow: [
                   BoxShadow(color: fill.withValues(alpha: active ? 0.45 : 0), blurRadius: 14, spreadRadius: -2),
@@ -1235,42 +1219,15 @@ class ToggleIconButton extends StatelessWidget {
 /// color de la carátula (o [markColor]). Se usa en la intro, la barra
 /// lateral de la PC y el pie de Ajustes.
 class AppWordmark extends StatelessWidget {
-  const AppWordmark({super.key, required this.style, this.markColor, this.badge = true});
+  const AppWordmark({super.key, required this.style, this.markColor});
   final TextStyle style;
   final Color? markColor;
-  /// La pastilla «☁ NUBE» al lado (false donde no hay lugar: la barra lateral de PC).
-  final bool badge;
   @override
-  Widget build(BuildContext context) {
-    // (Nube: al lado de «Música JB», una pastillita con la nube)
-    final mark = markColor ?? pal(context).accentInk;
-    final fs = style.fontSize ?? 20;
-    return Text.rich(
+  Widget build(BuildContext context) => Text.rich(
         TextSpan(text: kAppShort, style: style, children: [
-          TextSpan(text: ' $kAppMark', style: style.copyWith(color: mark)),
-          if (badge)
-          WidgetSpan(
-            alignment: PlaceholderAlignment.middle,
-            child: Padding(
-              padding: EdgeInsets.only(left: fs * 0.28),
-              child: Container(
-                padding: EdgeInsets.symmetric(horizontal: fs * 0.22, vertical: fs * 0.08),
-                decoration: BoxDecoration(
-                  color: mark.withValues(alpha: 0.14),
-                  borderRadius: BorderRadius.circular(kRedondeo ? (fs) : 0),
-                  border: Border.all(color: mark.withValues(alpha: 0.35), width: fs >= 30 ? 1.5 : 1),
-                ),
-                child: Row(mainAxisSize: MainAxisSize.min, children: [
-                  Icon(Icons.cloud_rounded, size: fs * 0.42, color: mark),
-                  SizedBox(width: fs * 0.1),
-                  Text('NUBE', style: TextStyle(fontFamily: style.fontFamily, fontSize: fs * 0.3, height: 1.1, fontWeight: FontWeight.w900, letterSpacing: fs * 0.03, color: mark)),
-                ]),
-              ),
-            ),
-          ),
+          TextSpan(text: ' $kAppMark', style: style.copyWith(color: markColor ?? pal(context).accentInk)),
         ]),
         maxLines: 1,
         overflow: TextOverflow.ellipsis,
       );
-  }
 }

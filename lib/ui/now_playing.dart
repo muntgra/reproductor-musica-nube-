@@ -20,7 +20,6 @@ import 'section_icons.dart';
 import 'theme.dart';
 import 'seek_bar.dart';
 import 'widgets.dart';
-import 'esquinas.dart';
 
 void openNowPlaying(BuildContext context) {
   Navigator.of(context).push(PageRouteBuilder(
@@ -90,8 +89,7 @@ class _NowPlayingScreenState extends State<NowPlayingScreen> {
 
   @override
   Widget build(BuildContext context) {
-    // (el contenido se arma DEBAJO de PaletaForzada, para que tome la paleta oscura)
-    Widget screen = PaletaForzada(paleta: const Palette(true), child: Builder(builder: _screen));
+    var screen = _screen(context);
     // Con la cola abierta, Esc / Atrás (teclado, mouse) cierran primero la cola
     // y recién después el reproductor.
     screen = PopScope(
@@ -101,8 +99,6 @@ class _NowPlayingScreenState extends State<NowPlayingScreen> {
       },
       child: screen,
     );
-    // (Nube, estilo Apple Music: el reproductor grande es OSCURO, con letras
-    // blancas sobre el color de la carátula: ver PaletaForzada arriba)
     if (_embedded) return screen;
     // Modo ruta (PC): arrastrar con el mouse hacia abajo lo cierra, igual que
     // con el dedo en el celular. Si no se baja lo suficiente, vuelve a su lugar.
@@ -129,7 +125,7 @@ class _NowPlayingScreenState extends State<NowPlayingScreen> {
   Widget _screen(BuildContext context) {
     final p = pal(context);
     return Scaffold(
-      backgroundColor: Colors.transparent,
+      backgroundColor: p.bg,
       body: SafeArea(
         child: ValueListenableBuilder<int>(
           valueListenable: audio.changes,
@@ -224,7 +220,7 @@ class _NowPlayingScreenState extends State<NowPlayingScreen> {
                                   height: artMax,
                                   decoration: BoxDecoration(
                                     color: p.card.withValues(alpha: 0.55),
-                                    borderRadius: BorderRadius.circular(kRedondeo ? (22) : 0),
+                                    borderRadius: BorderRadius.circular(22),
                                     border: Border.all(color: p.line),
                                   ),
                                   child: LyricsView(track: t),
@@ -493,9 +489,9 @@ class _ArtworkState extends State<_Artwork> with SingleTickerProviderStateMixin 
     final cover = CoverArt(path: t.coverPath, seed: t.coverSeed, size: size, radius: 24);
     return Container(
       decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(kRedondeo ? (24) : 0),
+        borderRadius: BorderRadius.circular(24),
         boxShadow: [
-          BoxShadow(color: Colors.black.withValues(alpha: 0.35), blurRadius: 40, offset: const Offset(0, 18)),
+          BoxShadow(color: Palette.accent.withValues(alpha: p.dark ? 0.22 : 0.18), blurRadius: 60, spreadRadius: 2),
           BoxShadow(color: Colors.black.withValues(alpha: p.dark ? 0.55 : 0.2), blurRadius: 28, offset: const Offset(0, 14)),
         ],
       ),
@@ -590,11 +586,10 @@ class _Controls extends StatelessWidget {
                 child: MarqueeText(track.title,
                     key: ValueKey(track.path),
                     style: TextStyle(
-                        // (Nube, «Metro»: título grande y finito)
-                        fontSize: wide ? 44 : 30,
+                        fontSize: wide ? 30 : 22,
                         height: 1.15,
-                        fontWeight: FontWeight.w300,
-                        letterSpacing: -1,
+                        fontWeight: FontWeight.w800,
+                        letterSpacing: -0.6,
                         color: p.strong)),
               ),
             ),
@@ -664,11 +659,11 @@ class _Controls extends StatelessWidget {
                 final playing = snap.data ?? audio.isPlaying;
                 return Material(
                   color: p.primary,
-                  shape: (kRedondeo ? const CircleBorder() : const RoundedRectangleBorder()),
+                  shape: const CircleBorder(),
                   elevation: 6,
                   shadowColor: const Color(0x55000000),
                   child: InkWell(
-                    customBorder: (kRedondeo ? const CircleBorder() : const RoundedRectangleBorder()),
+                    customBorder: const CircleBorder(),
                     onTap: audio.playPause,
                     child: SizedBox(
                       width: 76,
@@ -768,7 +763,7 @@ class _Controls extends StatelessWidget {
               final on = audioFx.speed != 1.0;
               final (fill, ink) = toggleColors(p);
               return InkWell(
-                borderRadius: BorderRadius.circular(kRedondeo ? (999) : 0),
+                borderRadius: BorderRadius.circular(999),
                 onTap: () => showEqualizer(context),
                 child: AnimatedContainer(
                   duration: kAnimFast,
@@ -776,7 +771,7 @@ class _Controls extends StatelessWidget {
                   height: 36,
                   padding: const EdgeInsets.symmetric(horizontal: 12),
                   alignment: Alignment.center,
-                  decoration: BoxDecoration(color: on ? fill : Colors.transparent, borderRadius: BorderRadius.circular(kRedondeo ? (999) : 0)),
+                  decoration: BoxDecoration(color: on ? fill : Colors.transparent, borderRadius: BorderRadius.circular(999)),
                   child: Text('${audioFx.speed.toStringAsFixed(audioFx.speed == audioFx.speed.roundToDouble() ? 0 : 2)}×',
                       style: TextStyle(fontWeight: FontWeight.w800, color: on ? ink : p.muted)),
                 ),
@@ -803,7 +798,7 @@ class _Pill extends StatelessWidget {
     return Material(
       color: Colors.transparent,
       child: InkWell(
-        borderRadius: BorderRadius.circular(kRedondeo ? (999) : 0),
+        borderRadius: BorderRadius.circular(999),
         onTap: onTap,
         child: AnimatedContainer(
           duration: kAnimFast,
@@ -813,7 +808,7 @@ class _Pill extends StatelessWidget {
           // garantizado), no sólo un tinte suave que a veces no se notaba.
           decoration: BoxDecoration(
             color: active ? toggleColors(p).$1 : p.chip,
-            borderRadius: BorderRadius.circular(kRedondeo ? (999) : 0),
+            borderRadius: BorderRadius.circular(999),
             border: Border.all(color: active ? toggleColors(p).$1 : p.line),
           ),
           child: Row(mainAxisSize: MainAxisSize.min, children: [
@@ -839,13 +834,13 @@ class _QueueGlass extends StatelessWidget {
   Widget build(BuildContext context) {
     final p = pal(context);
     return ClipRRect(
-      borderRadius: BorderRadius.circular(kRedondeo ? (22) : 0),
+      borderRadius: BorderRadius.circular(22),
       child: BackdropFilter(
         filter: ui.ImageFilter.blur(sigmaX: 24, sigmaY: 24),
         child: Container(
           decoration: BoxDecoration(
-            color: (p.dark ? const Color(0xFF0A101C) : Colors.white).withValues(alpha: p.dark ? 0.72 : 0.82),
-            borderRadius: BorderRadius.circular(kRedondeo ? (22) : 0),
+            color: (p.dark ? const Color(0xFF0C0C0E) : Colors.white).withValues(alpha: p.dark ? 0.72 : 0.82),
+            borderRadius: BorderRadius.circular(22),
             border: Border.all(color: p.lineStrong),
           ),
           child: child,
@@ -862,32 +857,29 @@ class _Backdrop extends StatelessWidget {
   final Track track;
   @override
   Widget build(BuildContext context) {
+    final p = pal(context);
     final path = track.coverPath;
     // RENDIMIENTO: el desenfoque es caro; en su propia capa se calcula una vez
     // y no en cada cuadro en que cambia algo del reproductor (barra, título).
-    // (Nube, estilo Apple Music: fondo del color de la carátula, oscurecido, con
-    // la carátula muy desenfocada encima y un velo para que se lea el blanco)
-    final c = HSLColor.fromColor(accentCtl.colorCaratula.value);
-    final base = c.withLightness(c.lightness.clamp(0.22, 0.34)).withSaturation(c.saturation.clamp(0.0, 0.55)).toColor();
     return RepaintBoundary(child: AnimatedSwitcher(
       duration: const Duration(milliseconds: 600),
-      child: Stack(key: ValueKey('${path ?? track.coverSeed}|${base.toARGB32()}'), fit: StackFit.expand, children: [
-        ColoredBox(color: base),
+      child: Stack(key: ValueKey(path ?? track.coverSeed), fit: StackFit.expand, children: [
+        ColoredBox(color: p.bg),
         if (path != null)
           ImageFiltered(
             imageFilter: ui.ImageFilter.blur(sigmaX: 70, sigmaY: 70, tileMode: TileMode.decal),
             child: Opacity(
-              opacity: 0.42,
+              opacity: p.dark ? 0.55 : 0.45,
               child: Image.file(File(path), fit: BoxFit.cover, cacheWidth: 200, gaplessPlayback: true,
                   errorBuilder: (_, __, ___) => const SizedBox()),
             ),
           ),
         DecoratedBox(
           decoration: BoxDecoration(
-            gradient: LinearGradient(
-              begin: Alignment.topCenter,
-              end: Alignment.bottomCenter,
-              colors: [Colors.black.withValues(alpha: 0.05), Colors.black.withValues(alpha: 0.35)],
+            gradient: RadialGradient(
+              center: const Alignment(-0.4, -0.3),
+              radius: 1.2,
+              colors: [Palette.accent.withValues(alpha: p.dark ? 0.20 : 0.14), p.bg.withValues(alpha: p.dark ? 0.55 : 0.5)],
             ),
           ),
         ),
@@ -922,7 +914,7 @@ class _LinkState extends State<_Link> {
         onEnter: (_) => setState(() => _hover = true),
         onExit: (_) => setState(() => _hover = false),
         child: InkWell(
-          borderRadius: BorderRadius.circular(kRedondeo ? (8) : 0),
+          borderRadius: BorderRadius.circular(8),
           onTap: widget.onTap,
           child: Padding(
             padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 3),
@@ -998,7 +990,7 @@ void showQueueSheet(BuildContext context) {
                 itemCount: q.length,
                 onReorderItem: (a, b) => audio.moveInQueue(a, b >= a ? b + 1 : b),
                 proxyDecorator: (child, _, __) =>
-                    Material(color: p.card, elevation: 8, borderRadius: BorderRadius.circular(kRedondeo ? (10) : 0), child: child),
+                    Material(color: p.card, elevation: 8, borderRadius: BorderRadius.circular(10), child: child),
                 itemBuilder: (ctx, i) {
                   final t = q[i];
                   final isCur = i == audio.index;

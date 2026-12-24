@@ -13,8 +13,6 @@ import 'actions.dart';
 import 'player_host.dart';
 import 'theme.dart';
 import 'widgets.dart';
-import 'nube_style.dart';
-import 'esquinas.dart';
 
 class CollectionScreen extends StatelessWidget {
   const CollectionScreen({
@@ -83,10 +81,7 @@ class CollectionScreen extends StatelessWidget {
     final coverSize = wide ? 200.0 : 150.0;
     return Scaffold(
       backgroundColor: p.bg,
-      // (Nube: el mismo cielo de fondo que la pantalla principal)
-      body: Stack(children: [
-        const Positioned.fill(child: CieloFondo()),
-        PlayerHost(
+      body: PlayerHost(
         child: SafeArea(
         bottom: false,
         child: Column(children: [
@@ -112,7 +107,7 @@ class CollectionScreen extends StatelessWidget {
                     child: Row(crossAxisAlignment: CrossAxisAlignment.end, children: [
                       Container(
                         decoration: BoxDecoration(
-                          borderRadius: BorderRadius.circular(kRedondeo ? (roundCover ? coverSize : 18) : 0),
+                          borderRadius: BorderRadius.circular(roundCover ? coverSize : 18),
                           boxShadow: [
                             BoxShadow(
                                 color: Colors.black.withValues(alpha: p.dark ? 0.5 : 0.18),
@@ -223,7 +218,7 @@ class CollectionScreen extends StatelessWidget {
                     itemCount: tracks.length,
                     onReorderItem: (a, b) => userData.movePlaylistItem(playlistId!, a, _legacyIndex(a, b)),
                     proxyDecorator: (child, _, __) =>
-                        Material(color: p.card, elevation: 8, borderRadius: BorderRadius.circular(kRedondeo ? (10) : 0), child: child),
+                        Material(color: p.card, elevation: 8, borderRadius: BorderRadius.circular(10), child: child),
                     itemBuilder: (context, i) => SizedBox(
                       key: ValueKey('${tracks[i].path}#$i'),
                       height: 64,
@@ -264,7 +259,6 @@ class CollectionScreen extends StatelessWidget {
         ]),
       ),
       ),
-      ]),
     );
   }
 }

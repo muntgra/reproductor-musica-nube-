@@ -10,6 +10,7 @@
 import 'dart:async';
 import 'dart:io';
 
+import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
 
 import 'package:flutter/services.dart';
@@ -22,7 +23,6 @@ import '../services/pc_link.dart';
 import 'actions.dart';
 import 'theme.dart';
 import 'widgets.dart';
-import 'esquinas.dart';
 
 /// Lo de adentro de la tarjeta de Ajustes (la tarjeta la pone settings_sheet.dart).
 class PanelPc extends StatelessWidget {
@@ -58,7 +58,7 @@ class AvisoPc extends StatelessWidget {
                     padding: const EdgeInsets.fromLTRB(12, 8, 6, 8),
                     decoration: BoxDecoration(
                       color: const Color(0xFFDC2626).withValues(alpha: p.dark ? 0.16 : 0.08),
-                      borderRadius: BorderRadius.circular(kRedondeo ? (14) : 0),
+                      borderRadius: BorderRadius.circular(14),
                       border: Border.all(color: const Color(0xFFDC2626).withValues(alpha: 0.35)),
                     ),
                     child: Row(children: [
@@ -143,7 +143,7 @@ class _EnLaPc extends StatelessWidget {
           _Aviso(palette: p, texto: tr('Todavía no hay ningún celular conectado.'))
         else
           Container(
-            decoration: BoxDecoration(color: p.input, borderRadius: BorderRadius.circular(kRedondeo ? (14) : 0), border: Border.all(color: p.line)),
+            decoration: BoxDecoration(color: p.input, borderRadius: BorderRadius.circular(14), border: Border.all(color: p.line)),
             child: Column(children: [
               for (final (i, a) in c.aparatos.indexed) ...[
                 if (i > 0) Divider(height: 1, indent: 56, color: p.line),
@@ -229,7 +229,7 @@ class _PanelCodigoState extends State<_PanelCodigo> {
           padding: const EdgeInsets.all(14),
           decoration: BoxDecoration(
             color: Colors.white,
-            borderRadius: BorderRadius.circular(kRedondeo ? (20) : 0),
+            borderRadius: BorderRadius.circular(20),
             boxShadow: [BoxShadow(color: Palette.accent.withValues(alpha: 0.25), blurRadius: 30, spreadRadius: -6)],
           ),
           child: SizedBox(
@@ -254,7 +254,7 @@ class _PanelCodigoState extends State<_PanelCodigo> {
       const SizedBox(height: 8),
       Container(
         padding: const EdgeInsets.symmetric(vertical: 10),
-        decoration: BoxDecoration(color: p.accentSoft, borderRadius: BorderRadius.circular(kRedondeo ? (16) : 0)),
+        decoration: BoxDecoration(color: p.accentSoft, borderRadius: BorderRadius.circular(16)),
         child: Center(
           child: Text(
             vigente ? '${c.codigo!.substring(0, 3)} ${c.codigo!.substring(3)}' : '— — —',
@@ -301,7 +301,7 @@ class _FilaAparato extends StatelessWidget {
         Container(
           width: 32,
           height: 32,
-          decoration: BoxDecoration(color: p.accentSoft, borderRadius: BorderRadius.circular(kRedondeo ? (9) : 0)),
+          decoration: BoxDecoration(color: p.accentSoft, borderRadius: BorderRadius.circular(9)),
           child: Icon(Icons.smartphone_rounded, size: 18, color: p.accentInk),
         ),
         const SizedBox(width: 12),
@@ -363,7 +363,7 @@ class _EnElCelular extends StatelessWidget {
         Container(
           width: 36,
           height: 36,
-          decoration: BoxDecoration(color: p.accentSoft, borderRadius: BorderRadius.circular(kRedondeo ? (10) : 0)),
+          decoration: BoxDecoration(color: p.accentSoft, borderRadius: BorderRadius.circular(10)),
           child: Icon(Icons.desktop_windows_rounded, size: 19, color: p.accentInk),
         ),
         const SizedBox(width: 12),
@@ -445,7 +445,7 @@ VoidCallback _esperando(BuildContext context, String texto) {
         child: Center(
           child: Container(
             padding: const EdgeInsets.fromLTRB(22, 18, 22, 18),
-            decoration: BoxDecoration(color: p.card, borderRadius: BorderRadius.circular(kRedondeo ? (18) : 0)),
+            decoration: BoxDecoration(color: p.card, borderRadius: BorderRadius.circular(18)),
             child: Row(mainAxisSize: MainAxisSize.min, children: [
               SizedBox(width: 20, height: 20, child: CircularProgressIndicator(strokeWidth: 2.4, color: p.accentInk)),
               const SizedBox(width: 14),
@@ -462,6 +462,15 @@ VoidCallback _esperando(BuildContext context, String texto) {
 }
 
 /// La cámara para leer el QR de la PC.
+///
+/// MEJORAS dic 2026 (las mismas que Serie JB; Javier escanea con poca luz):
+///  · analiza TODOS los cuadros, en alta resolución, y se acerca sola si el QR
+///    queda chico (autoZoom, Android);
+///  · tocar la imagen ENFOCA ahí; la barra de abajo ACERCA (o pellizcar);
+///  · LINTERNA (apagada de entrada: contra el monitor hace reflejo);
+///  · «Leer de una foto»: una foto del QR sacada antes con la cámara del
+///    celular (con poca luz saca mejor que el video) o una captura;
+///  · a los 6 segundos sin leer, sugiere qué probar.
 class _Escaner extends StatefulWidget {
   const _Escaner();
   @override
@@ -469,28 +478,87 @@ class _Escaner extends StatefulWidget {
 }
 
 class _EscanerState extends State<_Escaner> {
-  final _camara = MobileScannerController(formats: const [BarcodeFormat.qrCode]);
+  final _camara = MobileScannerController(
+    formats: const [BarcodeFormat.qrCode],
+    detectionSpeed: DetectionSpeed.unrestricted,
+    cameraResolution: const Size(1920, 1080),
+    autoZoom: true,
+  );
   bool _listo = false;
   String? _aviso;
+  double _zoom = 0, _zoomInicio = 0;
+  bool _ayuda = false, _leyendoFoto = false;
+  Offset? _foco;
+  Timer? _tAyuda, _tFoco;
+
+  @override
+  void initState() {
+    super.initState();
+    _tAyuda = Timer(const Duration(seconds: 6), () {
+      if (mounted && !_listo) setState(() => _ayuda = true);
+    });
+  }
+
+  bool _probar(String? crudo) {
+    final v = (crudo ?? '').trim();
+    if (ConexionPc.leerQr(v) == null) return false;
+    _listo = true;
+    HapticFeedback.mediumImpact();
+    Navigator.of(context).pop(v);
+    return true;
+  }
 
   void _leer(BarcodeCapture cap) {
     if (_listo) return;
     for (final b in cap.barcodes) {
-      final v = (b.rawValue ?? '').trim();
-      if (ConexionPc.leerQr(v) != null) {
-        _listo = true;
-        HapticFeedback.mediumImpact();
-        Navigator.of(context).pop(v);
-        return;
-      }
-      if (_aviso == null && v.isNotEmpty) {
+      if (_probar(b.rawValue)) return;
+      if (_aviso == null && (b.rawValue ?? '').trim().isNotEmpty) {
         setState(() => _aviso = tr('Ese QR no es el de Música JB Nube. Apuntá al que muestra la PC en «Conectar un celular».'));
       }
     }
   }
 
+  void _enfocar(TapUpDetails d, Size tam) {
+    if (tam.width <= 0 || tam.height <= 0) return;
+    final x = (d.localPosition.dx / tam.width).clamp(0.0, 1.0), y = (d.localPosition.dy / tam.height).clamp(0.0, 1.0);
+    _camara.setFocusPoint(Offset(x, y)).catchError((_) {});
+    setState(() => _foco = d.localPosition);
+    _tFoco?.cancel();
+    _tFoco = Timer(const Duration(milliseconds: 900), () {
+      if (mounted) setState(() => _foco = null);
+    });
+  }
+
+  void _ponerZoom(double z) {
+    setState(() => _zoom = z.clamp(0.0, 1.0));
+    _camara.setZoomScale(_zoom).catchError((_) {});
+  }
+
+  Future<void> _deFoto() async {
+    setState(() => _leyendoFoto = true);
+    try {
+      final r = await FilePicker.pickFiles(type: FileType.image);
+      final ruta = r?.files.firstOrNull?.path;
+      if (ruta == null || !mounted) return;
+      final cap = await _camara.analyzeImage(ruta, formats: const [BarcodeFormat.qrCode]);
+      if (!mounted) return;
+      for (final b in cap?.barcodes ?? const <Barcode>[]) {
+        if (_probar(b.rawValue)) return;
+      }
+      setState(() => _aviso = (cap?.barcodes.isNotEmpty ?? false)
+          ? tr('En esa foto hay un QR, pero no es el de Música JB Nube.')
+          : tr('No encontré el QR en esa foto. Sacala más de cerca, derecha y sin reflejos.'));
+    } catch (_) {
+      if (mounted) setState(() => _aviso = tr('No se pudo leer esa foto. Probá con otra.'));
+    } finally {
+      if (mounted) setState(() => _leyendoFoto = false);
+    }
+  }
+
   @override
   void dispose() {
+    _tAyuda?.cancel();
+    _tFoco?.cancel();
     _camara.dispose();
     super.dispose();
   }
@@ -498,36 +566,63 @@ class _EscanerState extends State<_Escaner> {
   @override
   Widget build(BuildContext context) {
     final lado = (MediaQuery.sizeOf(context).width * 0.7).clamp(200.0, 320.0);
+    final texto = _aviso ??
+        (_ayuda
+            ? tr('Probá: acercá o alejá el celular hasta que el QR llene el cuadro y tocá el QR para enfocar. También podés sacarle una foto con la cámara y usar «Leer de una foto», o cerrar esto y usar «Buscar mi PC» con el código.')
+            : tr('Apuntá al QR que muestra la PC (Ajustes → Compartir con el celular → «Conectar un celular»). Tocá la imagen para enfocar.'));
+    Widget redondo(IconData ic, String t, VoidCallback? f, {bool activo = false}) => Column(mainAxisSize: MainAxisSize.min, children: [
+          Material(
+            color: activo ? Colors.white : Colors.white.withValues(alpha: 0.16),
+            shape: const CircleBorder(),
+            child: InkWell(customBorder: const CircleBorder(), onTap: f, child: Padding(padding: const EdgeInsets.all(14), child: Icon(ic, color: activo ? Colors.black : Colors.white, size: 26))),
+          ),
+          const SizedBox(height: 6),
+          Text(t, style: const TextStyle(fontSize: 12.5, color: Colors.white, fontWeight: FontWeight.w600)),
+        ]);
     return Scaffold(
       backgroundColor: Colors.black,
       body: Stack(children: [
         Positioned.fill(
-          child: MobileScanner(
-            controller: _camara,
-            onDetect: _leer,
-            errorBuilder: (context, error) => Center(
-              child: Padding(
-                padding: const EdgeInsets.all(28),
-                child: Text(
-                  tr('No se pudo abrir la cámara. Dale permiso a Música JB Nube en los ajustes del celular, o cerrá esto y usá «Buscar mi PC» con el código.'),
-                  textAlign: TextAlign.center,
-                  style: const TextStyle(color: Colors.white, fontSize: 15, height: 1.4),
+          child: LayoutBuilder(
+            builder: (c, cons) => GestureDetector(
+              behavior: HitTestBehavior.opaque,
+              onTapUp: (d) => _enfocar(d, cons.biggest),
+              onScaleStart: (_) => _zoomInicio = _zoom,
+              onScaleUpdate: (d) {
+                if (d.pointerCount >= 2) _ponerZoom(_zoomInicio + (d.scale - 1) * 0.5);
+              },
+              child: MobileScanner(
+                controller: _camara,
+                onDetect: _leer,
+                errorBuilder: (context, error) => Center(
+                  child: Padding(
+                    padding: const EdgeInsets.all(28),
+                    child: Text(
+                      tr('No se pudo abrir la cámara. Dale permiso a Música JB Nube en los ajustes del celular, o cerrá esto y usá «Buscar mi PC» con el código.'),
+                      textAlign: TextAlign.center,
+                      style: const TextStyle(color: Colors.white, fontSize: 15, height: 1.4),
+                    ),
+                  ),
                 ),
               ),
             ),
           ),
         ),
-        Center(
-          child: Container(
-            width: lado,
-            height: lado,
-            decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(kRedondeo ? (28) : 0),
-              border: Border.all(color: Colors.white, width: 4),
-              boxShadow: const [BoxShadow(color: Color(0x6638BDF8), blurRadius: 40, spreadRadius: 2)],
+        IgnorePointer(
+          child: Center(
+            child: Container(
+              width: lado,
+              height: lado,
+              decoration: BoxDecoration(borderRadius: BorderRadius.circular(28), border: Border.all(color: Colors.white, width: 4)),
             ),
           ),
         ),
+        if (_foco != null)
+          Positioned(
+            left: _foco!.dx - 32,
+            top: _foco!.dy - 32,
+            child: IgnorePointer(child: Container(width: 64, height: 64, decoration: BoxDecoration(shape: BoxShape.circle, border: Border.all(color: Colors.amberAccent, width: 2.5)))),
+          ),
         SafeArea(
           child: Align(
             alignment: Alignment.topLeft,
@@ -537,13 +632,38 @@ class _EscanerState extends State<_Escaner> {
         SafeArea(
           child: Align(
             alignment: Alignment.bottomCenter,
-            child: Padding(
-              padding: const EdgeInsets.all(24),
-              child: Text(
-                _aviso ?? tr('Apuntá al QR que muestra la PC (Ajustes → Compartir con el celular → «Conectar un celular»).'),
-                textAlign: TextAlign.center,
-                style: const TextStyle(fontSize: 15, color: Colors.white, height: 1.4, fontWeight: FontWeight.w600),
-              ),
+            child: Container(
+              width: double.infinity,
+              padding: const EdgeInsets.fromLTRB(20, 18, 20, 18),
+              decoration: BoxDecoration(gradient: LinearGradient(begin: Alignment.bottomCenter, end: Alignment.topCenter, colors: [Colors.black.withValues(alpha: 0.85), Colors.transparent])),
+              child: Column(mainAxisSize: MainAxisSize.min, children: [
+                Text(texto, textAlign: TextAlign.center, style: const TextStyle(fontSize: 15, color: Colors.white, height: 1.4, fontWeight: FontWeight.w600)),
+                const SizedBox(height: 14),
+                Row(children: [
+                  const Icon(Icons.zoom_out_rounded, color: Colors.white70, size: 20),
+                  Expanded(
+                    child: SliderTheme(
+                      data: SliderTheme.of(context).copyWith(activeTrackColor: Colors.white, inactiveTrackColor: Colors.white24, thumbColor: Colors.white, overlayColor: Colors.white24),
+                      child: Slider(value: _zoom, onChanged: _ponerZoom),
+                    ),
+                  ),
+                  const Icon(Icons.zoom_in_rounded, color: Colors.white70, size: 20),
+                ]),
+                const SizedBox(height: 8),
+                Row(mainAxisAlignment: MainAxisAlignment.spaceEvenly, children: [
+                  ValueListenableBuilder<MobileScannerState>(
+                    valueListenable: _camara,
+                    builder: (c, st, _) {
+                      final hay = st.torchState != TorchState.unavailable;
+                      final prendida = st.torchState == TorchState.on;
+                      return redondo(prendida ? Icons.flashlight_on_rounded : Icons.flashlight_off_rounded, hay ? (prendida ? tr('Apagar luz') : tr('Linterna')) : tr('Sin linterna'),
+                          hay ? () => _camara.toggleTorch().catchError((_) {}) : null,
+                          activo: prendida);
+                    },
+                  ),
+                  redondo(_leyendoFoto ? Icons.hourglass_top_rounded : Icons.photo_camera_rounded, tr('Leer de una foto'), _leyendoFoto ? null : _deFoto),
+                ]),
+              ]),
             ),
           ),
         ),
@@ -639,7 +759,7 @@ class _PanelBuscarState extends State<_PanelBuscar> {
         )
       else
         Container(
-          decoration: BoxDecoration(color: p.input, borderRadius: BorderRadius.circular(kRedondeo ? (14) : 0), border: Border.all(color: p.line)),
+          decoration: BoxDecoration(color: p.input, borderRadius: BorderRadius.circular(14), border: Border.all(color: p.line)),
           child: Column(children: [
             for (final (i, pc) in _pcs!.indexed) ...[
               if (i > 0) Divider(height: 1, indent: 56, color: p.line),
@@ -735,10 +855,10 @@ InputDecoration _deco(Palette p, String hint, String? error) => InputDecoration(
       filled: true,
       fillColor: p.input,
       hintStyle: TextStyle(color: p.faint),
-      enabledBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(kRedondeo ? (12) : 0), borderSide: BorderSide(color: p.lineStrong)),
-      focusedBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(kRedondeo ? (12) : 0), borderSide: BorderSide(color: Palette.accent, width: 1.5)),
-      errorBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(kRedondeo ? (12) : 0), borderSide: const BorderSide(color: Color(0xFFDC2626))),
-      focusedErrorBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(kRedondeo ? (12) : 0), borderSide: const BorderSide(color: Color(0xFFDC2626), width: 1.5)),
+      enabledBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(12), borderSide: BorderSide(color: p.lineStrong)),
+      focusedBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(12), borderSide: BorderSide(color: Palette.accent, width: 1.5)),
+      errorBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(12), borderSide: const BorderSide(color: Color(0xFFDC2626))),
+      focusedErrorBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(12), borderSide: const BorderSide(color: Color(0xFFDC2626), width: 1.5)),
     );
 
 class _Interruptor extends StatelessWidget {

@@ -2,5 +2,5 @@
 <!-- Fondo mientras arranca el motor: el mismo fondo de la intro animada (claro u oscuro según el sistema),
      así no hay un destello blanco antes de que empiece la animación. -->
 <layer-list xmlns:android="http://schemas.android.com/apk/res/android">
-    <item><color android:color="#FFEEF3FA" /></item>
+    <item><color android:color="#FFF5F5F7" /></item>
 </layer-list>

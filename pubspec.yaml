@@ -62,10 +62,6 @@ flutter:
   fonts:
     - family: Inter
       fonts:
-        - asset: assets/fonts/Inter-200.ttf
-          weight: 200
-        - asset: assets/fonts/Inter-300.ttf
-          weight: 300
         - asset: assets/fonts/Inter-400.ttf
           weight: 400
         - asset: assets/fonts/Inter-500.ttf

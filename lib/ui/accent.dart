@@ -23,13 +23,7 @@ import 'package:flutter/material.dart';
 
 import '../services/settings.dart';
 
-/// Acento de Música JB Nube: el ROJO de Apple Music (la app ya no toma el color
-/// de la carátula de fábrica; se puede prender en Ajustes). El LOGO sigue azul
-/// (ver kAzulLogo en widgets.dart).
-// (Nube: el azul del logo es el color principal; con cada canción el acento
-// toma el color de su carátula —ver AccentController— y vuelve a este azul
-// cuando no suena nada)
-const defaultAccent = Color(0xFF2563EB);
+const defaultAccent = Color(0xFF3B82F6);
 
 class AccentController extends ChangeNotifier {
   AccentController(this._settings) : _enabled = _settings.dynamicAccent;
@@ -45,10 +39,6 @@ class AccentController extends ChangeNotifier {
 
   Color get color => _color;
   bool get enabled => _enabled;
-
-  /// El color de la carátula que suena, SIEMPRE (aunque la app use su rojo fijo):
-  /// lo usa el reproductor grande para su fondo, como Apple Music.
-  final colorCaratula = ValueNotifier<Color>(const Color(0xFF3A3A3C));
 
   set enabled(bool v) {
     _enabled = v;
@@ -83,16 +73,13 @@ class AccentController extends ChangeNotifier {
     _lastFallback = fallback;
     final req = ++_request;
     Color next = defaultAccent;
-    Color? deLaTapa;
-    if (coverPath != null) {
-      deLaTapa = _cache[coverPath] ?? await _extract(coverPath) ?? fallback;
-      if (deLaTapa != null) _cache[coverPath] = deLaTapa;
-    } else {
-      deLaTapa = fallback;
+    if (_enabled && coverPath != null) {
+      next = _cache[coverPath] ?? await _extract(coverPath) ?? fallback ?? defaultAccent;
+      _cache[coverPath] = next;
+    } else if (_enabled && fallback != null) {
+      next = fallback;
     }
-    if (_enabled && deLaTapa != null) next = deLaTapa;
     if (req != _request) return; // llegó otra canción mientras se calculaba
-    if (deLaTapa != null) colorCaratula.value = deLaTapa;
     _animateTo(next);
   }
 
@@ -296,7 +283,7 @@ double contrast(Color a, Color b) {
 /// Variante del color para usar como TEXTO: se aclara (oscuro) u oscurece
 /// (claro) lo justo para tener contraste 4.5:1 con el fondo teñido.
 Color inkFor(Color c, bool dark) {
-  final base = dark ? const Color(0xFF111827) : const Color(0xFFFFFFFF);
+  final base = dark ? const Color(0xFF18181B) : const Color(0xFFFFFFFF);
   final bg = Color.lerp(base, c, 0.12)!;
   final to = dark ? const Color(0xFFFFFFFF) : const Color(0xFF000000);
   for (var t = 0.0; t <= 1.0001; t += 0.05) {

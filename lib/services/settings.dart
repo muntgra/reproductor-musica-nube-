@@ -79,11 +79,8 @@ class Settings {
   double get lastAudibleVolume => _p.getDouble('volume.audible') ?? 100;
   set lastAudibleVolume(double v) => _p.setDouble('volume.audible', v);
 
-  /// Color de la app según la carátula de lo que suena.
-  /// Color de la app según la carátula. En Música JB Nube viene APAGADO: la app
-  /// usa su rojo fijo (estética tipo Apple Music); se puede prender en Ajustes.
-  // (Nube, rediseño «Metro»: el color sigue a la carátula DE FÁBRICA; llave
-  // nueva para que se encienda también a quien ya tenía la app instalada)
+  /// Color de la app según la carátula de lo que suena (como en Música JB;
+  /// llave propia de Nube, prendido de fábrica).
   bool get dynamicAccent => _p.getBool('accent.dynamic.nube2') ?? true;
   set dynamicAccent(bool v) => _p.setBool('accent.dynamic.nube2', v);
 

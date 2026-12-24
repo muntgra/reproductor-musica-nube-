@@ -41,7 +41,6 @@ import '../services/scanner.dart';
 import 'actions.dart';
 import 'theme.dart';
 import 'widgets.dart';
-import 'esquinas.dart';
 
 /// Abre «Agregar música». Lo elegido se suma a la biblioteca; si sólo hay
 /// canciones sueltas, suenan enseguida.
@@ -66,7 +65,7 @@ Future<void> openAddMusic(BuildContext context) async {
           backgroundColor: p.card,
           surfaceTintColor: Colors.transparent,
           clipBehavior: Clip.antiAlias,
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(kRedondeo ? (20) : 0), side: BorderSide(color: p.lineStrong)),
+          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20), side: BorderSide(color: p.lineStrong)),
           child: SizedBox(
             width: 720,
             height: (size.height * 0.84).clamp(420.0, 680.0),
@@ -462,9 +461,9 @@ class _WholeFolder extends StatelessWidget {
       padding: const EdgeInsets.only(bottom: 10),
       child: Material(
         color: picked ? p.accentSoft : p.chip,
-        borderRadius: BorderRadius.circular(kRedondeo ? (14) : 0),
+        borderRadius: BorderRadius.circular(14),
         child: InkWell(
-          borderRadius: BorderRadius.circular(kRedondeo ? (14) : 0),
+          borderRadius: BorderRadius.circular(14),
           onTap: onTap,
           child: Padding(
             padding: const EdgeInsets.fromLTRB(14, 12, 14, 12),
@@ -514,9 +513,9 @@ class _Row extends StatelessWidget {
       padding: const EdgeInsets.only(bottom: 2),
       child: Material(
         color: picked ? p.accentSoft : Colors.transparent,
-        borderRadius: BorderRadius.circular(kRedondeo ? (12) : 0),
+        borderRadius: BorderRadius.circular(12),
         child: InkWell(
-          borderRadius: BorderRadius.circular(kRedondeo ? (12) : 0),
+          borderRadius: BorderRadius.circular(12),
           onTap: included && !folder ? null : onTap,
           child: Padding(
             padding: const EdgeInsets.fromLTRB(2, 4, 10, 4),
@@ -569,7 +568,7 @@ class _Check extends StatelessWidget {
       width: 22,
       height: 22,
       decoration: BoxDecoration(
-        shape: (kRedondeo ? BoxShape.circle : BoxShape.rectangle),
+        shape: BoxShape.circle,
         color: on ? Palette.accent : Colors.transparent,
         border: Border.all(color: on ? Palette.accent : p.faint, width: 2),
       ),

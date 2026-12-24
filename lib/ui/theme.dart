@@ -17,31 +17,25 @@ import '../i18n.dart';
 import '../core.dart';
 import '../services/settings.dart';
 import 'accent.dart';
-import 'esquinas.dart';
 
 class Palette {
   final bool dark;
   const Palette(this.dark);
 
-  // ESTÉTICA DE MÚSICA JB NUBE (rediseño dic 2026, con las capturas de Apple
-  // Music que pasó Javier como guía): blanco puro, grises de iOS para lo
-  // secundario, líneas finitas («hairline») y el ROJO como acento. Los valores
-  // oscuros quedan por si se vuelve a habilitar el tema oscuro
-  // (ThemeController.temaCambiable).
-  Color get bg => dark ? const Color(0xFF000000) : const Color(0xFFFFFFFF);
-  Color get card => dark ? const Color(0xFF1C1C1E) : const Color(0xFFFFFFFF);
-  Color get cardHover => dark ? const Color(0xFF2C2C2E) : const Color(0xFFF2F2F7);
-  Color get input => dark ? const Color(0xFF1C1C1E) : const Color(0xFFEFEFF0);
-  Color get text => dark ? const Color(0xFFF2F2F7) : const Color(0xFF1C1C1E);
-  Color get strong => dark ? Colors.white : const Color(0xFF000000);
-  Color get muted => dark ? const Color(0xFF98989F) : const Color(0xFF8A8A8E);
-  Color get faint => dark ? const Color(0xFF636366) : const Color(0xFFB4B4B9);
-  Color get line => dark ? const Color(0x33545458) : const Color(0x1F3C3C43);
-  Color get lineStrong => dark ? const Color(0x4D545458) : const Color(0x2E3C3C43);
-  Color get chip => dark ? const Color(0xFF1C1C1E) : const Color(0xFFF2F2F7);
+  Color get bg => dark ? const Color(0xFF09090B) : const Color(0xFFF5F5F7);
+  Color get card => dark ? const Color(0xFF18181B) : const Color(0xFFFFFFFF);
+  Color get cardHover => dark ? const Color(0xFF1F1F22) : const Color(0xFFFAFAFA);
+  Color get input => dark ? const Color(0x0DFFFFFF) : const Color(0xFFF4F4F5);
+  Color get text => dark ? const Color(0xFFEDEDED) : const Color(0xFF171717);
+  Color get strong => dark ? Colors.white : const Color(0xFF09090B);
+  Color get muted => dark ? const Color(0xFFA1A1AA) : const Color(0xFF71717A);
+  Color get faint => dark ? const Color(0xFF71717A) : const Color(0xFFA1A1AA);
+  Color get line => dark ? const Color(0x14FFFFFF) : const Color(0x0D000000);
+  Color get lineStrong => dark ? const Color(0x1AFFFFFF) : const Color(0x1A000000);
+  Color get chip => dark ? const Color(0x0DFFFFFF) : const Color(0xFFF4F4F5);
 
   /// Botón principal invertido (negro en claro, blanco en oscuro), como "Nueva Jornada".
-  Color get primary => dark ? Colors.white : const Color(0xFF000000);
+  Color get primary => dark ? Colors.white : const Color(0xFF18181B);
   Color get onPrimary => dark ? Colors.black : Colors.white;
 
   /// Acento: azul del logo, o el color de la carátula que suena (ui/accent.dart).
@@ -70,12 +64,11 @@ class ThemeController extends ChangeNotifier {
   bool get isDark => _isDark;
   Palette get palette => Palette(_isDark);
 
-  /// CAMBIAR ENTRE CLARO Y OSCURO (dic 2026, Javier: «desactivalo»).
-  /// Con true, la app tiene tema Automático (claro de día, oscuro de noche),
-  /// Claro u Oscuro, y el botón «Tema» de Ajustes los recorre (ver [cycle]).
-  /// Con false (lo actual): la app es SIEMPRE CLARA —la estética de Música JB
-  /// Nube está pensada en claro, como Apple Music— y el botón «Tema» no se
-  /// muestra. Para volver a habilitarlo alcanza con poner true acá.
+  /// SOLO TEMA CLARO (dic 2026, Javier: «Música JB Nube igual que Música JB,
+  /// pero únicamente con el tema claro»). Con false la app es SIEMPRE clara: no
+  /// hay Automático ni Oscuro, y el botón «Tema» de Ajustes y Ctrl+T no se
+  /// muestran / no hacen nada. Los colores oscuros de [Palette] quedan como en
+  /// Música JB, por si algún día se vuelve a habilitar: alcanza con poner true.
   static const temaCambiable = false;
 
   bool _computeDark() {
@@ -107,7 +100,10 @@ class ThemeController extends ChangeNotifier {
   }
 
   /// Ciclo igual al de los dashboards: automático → claro → oscuro → automático.
-  void cycle() => setMode(switch (_mode) { 'auto' => 'light', 'light' => 'dark', _ => 'auto' });
+  void cycle() {
+    if (!temaCambiable) return;
+    setMode(switch (_mode) { 'auto' => 'light', 'light' => 'dark', _ => 'auto' });
+  }
 
   void setMode(String m) {
     _mode = m;
@@ -172,19 +168,19 @@ class ThemeController extends ChangeNotifier {
       bottomSheetTheme: BottomSheetThemeData(
         backgroundColor: p.card,
         surfaceTintColor: Colors.transparent,
-        shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(kRedondeo ? (24) : 0))),
+        shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(24))),
       ),
       snackBarTheme: SnackBarThemeData(
         backgroundColor: p.primary,
         contentTextStyle: TextStyle(color: p.onPrimary, fontFamily: 'Inter', fontWeight: FontWeight.w600),
         behavior: SnackBarBehavior.floating,
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(kRedondeo ? (12) : 0)),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
       ),
       popupMenuTheme: PopupMenuThemeData(
         color: p.card,
         surfaceTintColor: Colors.transparent,
         shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(kRedondeo ? (14) : 0), side: BorderSide(color: p.lineStrong)),
+            borderRadius: BorderRadius.circular(14), side: BorderSide(color: p.lineStrong)),
         textStyle: TextStyle(color: p.text, fontFamily: 'Inter', fontWeight: FontWeight.w500),
       ),
       textSelectionTheme: TextSelectionThemeData(cursorColor: Palette.accent),
@@ -197,32 +193,6 @@ class ThemeController extends ChangeNotifier {
     super.dispose();
   }
 }
-
-// ═══════════════════════════════════════════════════════════════════════════
-//  REDISEÑO «METRO» (Música JB Nube)
-// ═══════════════════════════════════════════════════════════════════════════
-// Inspirado en Windows Phone (mosaicos macizos pegados, títulos grandes y
-// finitos en minúscula) y en la limpieza de Apple Music (fondo blanco).
-// El color de los bloques sale del ACENTO, que sigue a la carátula que suena:
-// cuando cambia la canción, cambia el color de toda la interfaz.
-
-/// Color de acento llevado a un tono profundo para usarlo de FONDO de bloques
-/// y mosaicos con letras blancas encima (siempre se lee). [desplazar] aclara
-/// (+) u oscurece (−) para tener variantes del mismo color entre mosaicos.
-Color metroBloque(Color c, {double desplazar = 0}) {
-  final h = HSLColor.fromColor(c);
-  final l = (h.lightness.clamp(0.36, 0.50) + desplazar).clamp(0.16, 0.62);
-  final sat = h.saturation < 0.08 ? h.saturation : h.saturation.clamp(0.45, 1.0);
-  return h.withLightness(l).withSaturation(sat).toColor();
-}
-
-/// Título grande y finito, estilo Windows Phone («escuchar ahora»).
-TextStyle metroTitulo(Palette p, {double size = 46}) => TextStyle(
-    fontSize: size, fontWeight: FontWeight.w200, letterSpacing: -size * 0.025, height: 1.05, color: p.strong);
-
-/// Subtítulo de sección en minúscula y liviano («librería», «agregadas recientemente»).
-TextStyle metroEtiqueta(Palette p, {double size = 19}) =>
-    TextStyle(fontSize: size, fontWeight: FontWeight.w300, letterSpacing: -0.2, color: p.muted);
 
 /// Estilo de etiqueta de sección (".form-label" de los dashboards).
 TextStyle labelStyle(Palette p) => TextStyle(

@@ -245,7 +245,7 @@ class _IntroViewState extends State<IntroView> with SingleTickerProviderStateMix
 
   @override
   Widget build(BuildContext context) {
-    const accent = kAzulLogo; // (Nube: la intro con el azul del logo)
+    final accent = accentCtl.color;
     _buildPieces(accent, context);
     return GestureDetector(
       behavior: HitTestBehavior.opaque,
@@ -287,8 +287,8 @@ double _seg(double t, double a, double b) => ((t - a) / (b - a)).clamp(0.0, 1.0)
 bool get _light => !themeCtl.palette.dark;
 Color get _bg => themeCtl.palette.bg;
 Color get _fg => themeCtl.palette.strong;
-Color get _dim => _light ? const Color(0xFFCBD5E1) : const Color(0xFF334155);
-Color get _sub => _light ? const Color(0xFF64748B) : const Color(0xFF64748B);
+Color get _dim => _light ? const Color(0xFFD4D4D8) : const Color(0xFF3F3F46);
+Color get _sub => _light ? const Color(0xFF71717A) : const Color(0xFF71717A);
 
 // ── CELULAR: "PULSO" ─────────────────────────────────────────────────────────
 

@@ -17,7 +17,6 @@ import 'actions.dart';
 import 'theme.dart';
 import 'view_prefs.dart';
 import 'widgets.dart';
-import 'esquinas.dart';
 
 /// Nombres de los 12 colores de la rueda de pintor (cada 30°).
 List<String> get _names => [
@@ -88,7 +87,7 @@ class _ColorPanelState extends State<_ColorPanel> {
       // Resumen: de qué color a qué color va la lista.
       Container(
         padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
-        decoration: BoxDecoration(color: p.chip, borderRadius: BorderRadius.circular(kRedondeo ? (12) : 0)),
+        decoration: BoxDecoration(color: p.chip, borderRadius: BorderRadius.circular(12)),
         child: Row(children: [
           _Dot(colorAtRyb(_ryb)),
           const SizedBox(width: 8),
@@ -126,7 +125,7 @@ class _Dot extends StatelessWidget {
   final Color color;
   @override
   Widget build(BuildContext context) =>
-      Container(width: 14, height: 14, decoration: BoxDecoration(color: color, shape: (kRedondeo ? BoxShape.circle : BoxShape.rectangle)));
+      Container(width: 14, height: 14, decoration: BoxDecoration(color: color, shape: BoxShape.circle));
 }
 
 class _Swatch extends StatelessWidget {
@@ -151,7 +150,7 @@ class _Swatch extends StatelessWidget {
             height: 28,
             decoration: BoxDecoration(
               color: color,
-              shape: (kRedondeo ? BoxShape.circle : BoxShape.rectangle),
+              shape: BoxShape.circle,
               border: Border.all(color: selected ? p.strong : Colors.transparent, width: 2.5),
               boxShadow: selected ? [BoxShadow(color: color.withValues(alpha: 0.6), blurRadius: 10)] : const [],
             ),
@@ -269,7 +268,7 @@ class ColorSortButton extends StatelessWidget {
             width: size,
             height: size,
             decoration: BoxDecoration(
-              shape: (kRedondeo ? BoxShape.circle : BoxShape.rectangle),
+              shape: BoxShape.circle,
               // Aro con la rueda y el color elegido en el centro.
               gradient: SweepGradient(
                 transform: const GradientRotation(-math.pi / 2),
@@ -281,7 +280,7 @@ class ColorSortButton extends StatelessWidget {
             child: DecoratedBox(
               decoration: BoxDecoration(
                 color: col,
-                shape: (kRedondeo ? BoxShape.circle : BoxShape.rectangle),
+                shape: BoxShape.circle,
                 border: Border.all(color: p.card, width: 2),
               ),
             ),

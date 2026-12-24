@@ -28,7 +28,6 @@ import 'package:flutter/scheduler.dart';
 import '../i18n.dart';
 import 'theme.dart';
 import 'widgets.dart';
-import 'esquinas.dart';
 
 bool get _desktop => Platform.isWindows || Platform.isLinux || Platform.isMacOS;
 
@@ -52,7 +51,7 @@ class AppScrollBehavior extends MaterialScrollBehavior {
       controller: details.controller,
       interactive: true,
       thickness: 7,
-      radius: const Radius.circular(kRedondeo ? (8) : 0),
+      radius: const Radius.circular(8),
       crossAxisMargin: 5,
       minThumbLength: 56,
       timeToFade: const Duration(milliseconds: 2500),
@@ -251,7 +250,7 @@ class _ScrollExtrasState extends State<ScrollExtras> with SingleTickerProviderSt
               height: 34,
               decoration: BoxDecoration(
                 color: p.card.withValues(alpha: 0.92),
-                shape: (kRedondeo ? BoxShape.circle : BoxShape.rectangle),
+                shape: BoxShape.circle,
                 border: Border.all(color: p.lineStrong),
                 boxShadow: const [BoxShadow(color: Color(0x40000000), blurRadius: 8)],
               ),
@@ -284,9 +283,9 @@ class _ScrollExtrasState extends State<ScrollExtras> with SingleTickerProviderSt
                   color: p.card,
                   elevation: 3,
                   shadowColor: Colors.black54,
-                  shape: (kRedondeo ? CircleBorder(side: BorderSide(color: p.lineStrong)) : RoundedRectangleBorder(side: BorderSide(color: p.lineStrong))),
+                  shape: CircleBorder(side: BorderSide(color: p.lineStrong)),
                   child: InkWell(
-                    customBorder: (kRedondeo ? const CircleBorder() : const RoundedRectangleBorder()),
+                    customBorder: const CircleBorder(),
                     onTap: _doJump,
                     child: SizedBox(
                       width: 42,

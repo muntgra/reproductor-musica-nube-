@@ -14,8 +14,6 @@ import 'home.dart';
 import 'player_host.dart';
 import 'theme.dart';
 import 'widgets.dart';
-import 'nube_style.dart';
-import 'esquinas.dart';
 
 class SearchScreen extends StatefulWidget {
   const SearchScreen({super.key});
@@ -42,10 +40,7 @@ class _SearchScreenState extends State<SearchScreen> {
     final p = pal(context);
     return Scaffold(
       backgroundColor: p.bg,
-      // (Nube: el mismo cielo de fondo que la pantalla principal)
-      body: Stack(children: [
-        const Positioned.fill(child: CieloFondo()),
-        PlayerHost(
+      body: PlayerHost(
         child: SafeArea(
         bottom: false,
         child: Column(children: [
@@ -82,9 +77,9 @@ class _SearchScreenState extends State<SearchScreen> {
                             ),
                       contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
                       enabledBorder: OutlineInputBorder(
-                          borderRadius: BorderRadius.circular(kRedondeo ? (12) : 0), borderSide: BorderSide(color: p.lineStrong)),
+                          borderRadius: BorderRadius.circular(12), borderSide: BorderSide(color: p.lineStrong)),
                       focusedBorder: OutlineInputBorder(
-                          borderRadius: BorderRadius.circular(kRedondeo ? (12) : 0),
+                          borderRadius: BorderRadius.circular(12),
                           borderSide: BorderSide(color: Palette.accent, width: 1.5)),
                     ),
                     onChanged: (v) {
@@ -129,7 +124,6 @@ class _SearchScreenState extends State<SearchScreen> {
         ]),
       ),
       ),
-      ]),
     );
   }
 }
@@ -160,9 +154,9 @@ class _Matches extends StatelessWidget {
         ]);
     Widget chip(String? cover, String seed, String text, String sub, VoidCallback onTap, {bool round = false}) => Material(
           color: p.card,
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(kRedondeo ? (14) : 0), side: BorderSide(color: p.line)),
+          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14), side: BorderSide(color: p.line)),
           child: InkWell(
-            borderRadius: BorderRadius.circular(kRedondeo ? (14) : 0),
+            borderRadius: BorderRadius.circular(14),
             onTap: onTap,
             child: Padding(
               padding: const EdgeInsets.fromLTRB(6, 6, 14, 6),

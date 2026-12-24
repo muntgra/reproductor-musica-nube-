@@ -25,7 +25,6 @@ import '../models/track.dart';
 import 'actions.dart';
 import 'theme.dart';
 import 'widgets.dart';
-import 'esquinas.dart';
 
 class QueueView extends StatelessWidget {
   QueueView({super.key, required this.onClose, String? closeTooltip}) : closeTooltip = closeTooltip ?? tr('Cerrar');
@@ -64,7 +63,7 @@ class QueueView extends StatelessWidget {
                 Container(
                   margin: const EdgeInsets.only(right: 4),
                   padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-                  decoration: BoxDecoration(color: p.accentSoft, borderRadius: BorderRadius.circular(kRedondeo ? (999) : 0)),
+                  decoration: BoxDecoration(color: p.accentSoft, borderRadius: BorderRadius.circular(999)),
                   child: Row(mainAxisSize: MainAxisSize.min, children: [
                     Icon(Icons.shuffle_rounded, size: 13, color: p.accentInk),
                     const SizedBox(width: 4),
@@ -120,7 +119,7 @@ class QueueView extends StatelessWidget {
                 if (next.isNotEmpty)
                   Container(
                     padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2),
-                    decoration: BoxDecoration(color: p.chip, borderRadius: BorderRadius.circular(kRedondeo ? (999) : 0)),
+                    decoration: BoxDecoration(color: p.chip, borderRadius: BorderRadius.circular(999)),
                     child: Text('${next.length}',
                         style: TextStyle(fontSize: 10.5, fontWeight: FontWeight.w800, color: p.muted)),
                   ),
@@ -151,7 +150,7 @@ class QueueView extends StatelessWidget {
                         color: p.cardHover,
                         elevation: 10,
                         shadowColor: Colors.black54,
-                        borderRadius: BorderRadius.circular(kRedondeo ? (12) : 0),
+                        borderRadius: BorderRadius.circular(12),
                         child: child,
                       ),
                       itemBuilder: (_, i) => _NextRow(
@@ -197,7 +196,7 @@ class _NowCard extends StatelessWidget {
       padding: const EdgeInsets.all(10),
       decoration: BoxDecoration(
         color: p.accentSoft,
-        borderRadius: BorderRadius.circular(kRedondeo ? (14) : 0),
+        borderRadius: BorderRadius.circular(14),
         border: Border.all(color: p.accentInk.withValues(alpha: 0.22)),
       ),
       child: Row(children: [
@@ -260,7 +259,7 @@ class _NextRowState extends State<_NextRow> {
           padding: const EdgeInsets.only(left: 4, right: 6),
           decoration: BoxDecoration(
             color: _h ? p.chip : Colors.transparent,
-            borderRadius: BorderRadius.circular(kRedondeo ? (12) : 0),
+            borderRadius: BorderRadius.circular(12),
           ),
           child: Row(children: [
             // Número; con el mouse encima, la agarradera para reordenar.

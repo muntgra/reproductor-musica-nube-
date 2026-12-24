@@ -67,21 +67,15 @@ un rato, aparece solo en el celular, con su carátula y su letra.
 
 ## 🎨 El diseño
 
-Toda la app (PC y celular) tiene un diseño propio, inspirado en los **mosaicos de Windows Phone** y en la limpieza de
-**Apple Music**:
+Música JB Nube tiene **el mismo diseño y la misma estructura que [Música JB](https://github.com/muntgra/reproductor-musica)**
+(dic 2026: se sacó el rediseño estilo Windows Phone / Apple Music para que las dos apps se usen igual):
 
-- **Esquinas rectas en todo**: mosaicos, botones, ventanas y carátulas. Nada redondeado.
-- **Inicio con mosaicos** macizos, pegados entre sí y de distintos tamaños:
-  - **Sonando ahora**: un mosaico vivo en el que la canción nueva entra desde abajo.
-  - **Aleatorio** y **Mezcla del día**, con cuatro carátulas.
-  - Tus **favoritas** y el estado de la **nube**.
-  - Tu canción **más escuchada**, los **álbumes nuevos** y tus **artistas**.
-- **Títulos grandes y finitos, en minúscula**, como «escuchar ahora».
+- Las mismas pantallas, menús, reproductor, barrita del celular, atajos de teclado y ajustes que Música JB.
 - **El color sigue a la música**: el azul del logo es el color de base y, con cada canción, la app toma el color de
-  su carátula. Lo cambia con una transición suave: los mosaicos, la sección elegida, el botón de reproducir, la
-  barrita del celular y el fondo del reproductor grande.
-- **Fondo blanco** (tema claro fijo).
-- En el celular, **cuatro pestañas abajo**: inicio, librería, playlists y **buscar**.
+  su carátula (se puede apagar en Ajustes).
+- **Solo tema claro**: no hay Automático ni Oscuro.
+- Lo único propio: el **logo blanco con la nube** (para no confundirla con Música JB en el celular) y todo lo de
+  **compartir la música de la PC** (Ajustes → Compartir con el celular).
 
 <br>
 
